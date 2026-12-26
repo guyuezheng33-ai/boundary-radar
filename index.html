@@ -101,6 +101,49 @@ html,body{max-width:100%;overflow-x:hidden}
  .hero-k>div.click{padding:6px 8px;margin:-6px -8px}
 }
 
+
+.wbar{display:flex;gap:14px;align-items:center;justify-content:space-between;margin:0 0 14px;padding:13px 16px;border:1px solid #e3e8ef;border-radius:12px;background:#f8fafc}
+.wbar .wt{font-size:15px;color:#475569}
+.wbar .wt b{color:#0b63c5;font-size:19px;margin:0 2px}
+.wbtn{border:1px solid #0b63c5;background:#fff;color:#0b63c5;border-radius:999px;padding:7px 15px;font-size:14px;cursor:pointer;white-space:nowrap}
+.wbtn.on{background:#0b63c5;color:#fff}
+.wbtn:hover{filter:brightness(.97)}
+.call{display:flex;gap:10px;margin:16px 0 10px}
+.cbtn{flex:1;border:1px solid #d7dee8;background:#fff;border-radius:10px;padding:11px 8px;font-size:14px;cursor:pointer;color:#475569;font-family:inherit}
+.cbtn.yes{border-color:#1a7f37;color:#1a7f37}
+.cbtn.yes.on{background:#1a7f37;color:#fff}
+.cbtn.no{border-color:#9a6700;color:#9a6700}
+.cbtn.no.on{background:#9a6700;color:#fff}
+.tier{font-size:12px;padding:2px 7px;border-radius:5px;margin-left:8px;vertical-align:middle;font-weight:400}
+.t3{background:#e7f6ec;color:#1a7f37}
+.t2{background:#fff4e0;color:#9a6700}
+.t1{background:#fdecec;color:#b42318}
+.copy{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:7px 15px;font-size:14px;color:#475569;cursor:pointer;font-family:inherit}
+.copy:hover{background:#f1f5f9}
+.recon{margin:18px 0;padding:16px 18px;border-radius:12px;background:#f0f7ff;border:1px solid #cfe3ff;font-size:15px;color:#334}
+.recon b{color:#0b63c5;font-size:19px}
+.alert{margin:0 0 14px;padding:12px 15px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#7c5c00;font-size:14px;line-height:1.7}
+@media (max-width:680px){
+ .wrap{padding:16px 14px 40px}
+ h1{font-size:22px;line-height:1.35;margin:8px 0 10px}
+ .lead{font-size:14px;line-height:1.75}
+ .hero{padding:16px 14px}
+ .hero-t{font-size:16px}
+ .hero-d,.hero-n,.statline,.sub{font-size:13px;line-height:1.75}
+ .hero-k{grid-template-columns:1fr 1fr;gap:10px}
+ .hero-k .click b,.hero-k>div>b{font-size:24px}
+ .grid{grid-template-columns:1fr 1fr}
+ .grid .kv .v{font-size:20px}
+ .bar{gap:8px}
+ .bar input{font-size:15px!important;padding:0 12px;height:48px}
+ .bar button{padding:0 18px;height:48px}
+ .ev .t{font-size:14px;line-height:1.8}
+ .row{flex-wrap:wrap}
+ .row .rt{width:100%;text-align:left;color:#64748b;font-size:12px;padding-top:2px}
+ .wbar{flex-direction:column;align-items:flex-start;gap:10px}
+ .call{flex-direction:column}
+ .list h2{font-size:19px}
+}
 </style></head><body><div class="wrap">
 <h1>边界雷达 · 一家公司有没有真做机器人</h1>
 <div class="lead">年报里说要布局机器人的公司很多，真投钱建线的很少。输入一个股票代码，三秒给一张卡：<b>是已经落地还是只说了没做、哪一年第一次提、原话在第几页、后面有没有真的量产和接单。</b></div>
@@ -118,6 +161,7 @@ html,body{max-width:100%;overflow-x:hidden}
 </div>
 <div class="hero-n"><b>只数词频会把你带到反方向。</b>2,046 家里数“机器人”出现次数，排序是绿的谐波 74、汇川 52、拓普 30、双环 22、三花 13——绿的谐波本来就做谐波减速器，最“像机器人”的恰恰不是刚跨界的那家。所以这里不数词，让模型逐句读：主语是不是本公司、有没有投入动作、有没有越过既有边界。4,688 句双通道判定，一致率 82.8%、κ=0.752，808 句分歧全部可查；<b>判定只用当年及以前的年报，兑现只认之后的年份，中间不偷看</b>——41 家兑现里 36 家（87.8%）就在次年年报落地。2,046 家、11,324 份年报共 245 万页，全量解析 2,721 秒（45.4 分钟）。<b>还有一批是“闷声做”的——年报里几乎不出现“机器人”，却已经在量产供货，就是上面第三个入口里的 13 家。</b></div>
 </div>
+<div class="wbar"><div class="wt">我的池子：<b id="wn">0</b> 家<span id="wchg" style="color:#9a6700;font-size:13px"></span></div><button class="wbtn" id="wopen">打开我的池子</button></div>
 <div class="bar"><input id="q" placeholder="输代码或公司名，多个用空格隔开" maxlength="40" autocomplete="off" style="letter-spacing:0;font-size:17px"><button id="go">查询</button></div>
 <div class="chips" id="chips"></div>
 <div id="out"></div>
@@ -151,7 +195,7 @@ function render(code){
   if(!c){ renderMiss(code); return; }
   const t = (x)=> x==null ? '—' : x;
   let h = '<div class="card">';
-  h += '<div class="hd"><span class="nm">'+esc(c.name)+'</span><span class="cd">'+c.code+'</span>'+badge(c)+'</div>';
+  h += '<div class="hd"><span class="nm">'+esc(c.name)+'</span><span class="cd">'+c.code+'</span>'+badge(c)+tier(c)+'</div>';
   h += '<div class="verdict">'+verdict(c)+'</div>';
   if(c.state==='HIDDEN'){
     const serSum=(c.series||[]).reduce(function(a,b){return a+(b||0);},0);
@@ -214,8 +258,10 @@ function render(code){
       h += '<div class="warn">这张卡上只有“说”的句子，还没找到子公司、订单或量产——所以它在<b>预警位</b>：要么还没做，要么还没到披露的时候。</div>';
     }
   }
+  h += actions(c);
   h += '</div>';
   out.innerHTML = h;
+  bindActions();
 }
 
 function verdict(c){
@@ -235,6 +281,148 @@ function hardGap(c){
   if(!hy.length||c.t0==null) return null;
   return {fh:hy[0], gap:hy[0]-c.t0};
 }
+
+
+/* ---------- 我的池子 / 可信度 / 复制 ---------- */
+function tier(c){
+  const ev=c.evidence||[];
+  const hard=ev.filter(function(e){return e.strength==='HARD';}).length;
+  const n=c.n_l1||0;
+  let cls='t1',lab='证据单薄';
+  if(hard>=2 || (hard>=1 && n>=3)){ cls='t3'; lab='证据充分'; }
+  else if(hard>=1 || n>=2){ cls='t2'; lab='证据中等'; }
+  return '<span class="tier '+cls+'" title="按真动作句数与相关句数分为三档">'+lab+'</span>';
+}
+
+const WK='br_watch_v1', SK='br_snap_v1';
+function loadW(){ try{ return JSON.parse(localStorage.getItem(WK)||'{}'); }catch(e){ return {}; } }
+function saveW(o){ try{ localStorage.setItem(WK,JSON.stringify(o)); }catch(e){} }
+function loadS(){ try{ return JSON.parse(localStorage.getItem(SK)||'{}'); }catch(e){ return {}; } }
+function saveS(o){ try{ localStorage.setItem(SK,JSON.stringify(o)); }catch(e){} }
+function toggleW(code){
+  const w=loadW();
+  if(w[code]) delete w[code]; else w[code]={t:Date.now(),call:null};
+  saveW(w);
+}
+function setCall(code,v){
+  const w=loadW();
+  if(!w[code]) w[code]={t:Date.now(),call:null};
+  w[code].call = (w[code].call===v?null:v);
+  saveW(w);
+}
+
+function actions(c){
+  const w=loadW(); const cur=w[c.code]||{};
+  let h='<div class="call">';
+  h+='<button class="cbtn yes'+(cur.call==='yes'?' on':'')+'" data-call="yes" data-code="'+c.code+'">我判断它两年内会落地</button>';
+  h+='<button class="cbtn no'+(cur.call==='no'?' on':'')+'" data-call="no" data-code="'+c.code+'">我判断它只是吹</button>';
+  h+='</div>';
+  h+='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">';
+  h+='<button class="wbtn'+(w[c.code]?' on':'')+'" data-watch="'+c.code+'">'+(w[c.code]?'\u2713 已在池子':'\uff0b 加入我的池子')+'</button>';
+  h+='<button class="copy" data-copy="'+c.code+'">复制这段判断</button>';
+  h+='</div>';
+  return h;
+}
+
+function bindActions(){
+  const out=document.getElementById('out');
+  out.querySelectorAll('[data-watch]').forEach(function(b){
+    b.onclick=function(){ toggleW(b.dataset.watch); render(b.dataset.watch); refreshWbar(); };
+  });
+  out.querySelectorAll('[data-call]').forEach(function(b){
+    b.onclick=function(){ setCall(b.dataset.code,b.dataset.call); render(b.dataset.code); refreshWbar(); };
+  });
+  out.querySelectorAll('[data-copy]').forEach(function(b){
+    b.onclick=function(){ copyCard(b.dataset.copy,b); };
+  });
+}
+
+function copyCard(code,btn){
+  const c=D.cards[code]; if(!c) return;
+  const ST={HARD:'真动作',SOFT:'仅提及'};
+  let t='【边界雷达】'+c.name+' '+c.code+'\n';
+  t+=verdict(c).replace(/<[^>]+>/g,'')+'\n';
+  t+='首次提及 '+(c.t0==null?'—':c.t0)+'；首个真动作 '+((hardGap(c)||{}).fh||'—')+'\n';
+  t+='证据：\n';
+  (c.evidence||[]).forEach(function(e){
+    t+='· '+e.year+' 年报 第'+e.page+'页（'+((ST[e.strength]||e.strength))+'）：'+(e.text||'')+'\n';
+  });
+  t+='数据源：巨潮资讯网公开年报 2019–2025；判定只看当年及以前的年报。';
+  function done(){ if(btn){ const o=btn.textContent; btn.textContent='已复制'; setTimeout(function(){btn.textContent=o;},1600); } }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done).catch(function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){} document.body.removeChild(ta);
+  }
+}
+
+function refreshWbar(){
+  const n=Object.keys(loadW()).length;
+  const el=document.getElementById('wn'); if(el) el.textContent=n;
+}
+
+function checkChanges(){
+  const w=loadW(); const snap=loadS(); const chg=[];
+  Object.keys(w).forEach(function(k){
+    const c=D.cards[k]; if(!c) return;
+    if(snap[k] && snap[k]!==c.state) chg.push(c.name);
+    snap[k]=c.state;
+  });
+  saveS(snap);
+  const el=document.getElementById('wchg');
+  if(el) el.textContent = chg.length ? (' · '+chg.length+' 家状态变了') : '';
+  if(chg.length){
+    const bar=document.querySelector('.wbar');
+    if(bar && !document.getElementById('alertBox')){
+      const d=document.createElement('div'); d.className='alert'; d.id='alertBox';
+      d.innerHTML='你池子里有 <b>'+chg.length+'</b> 家判定变了：'+chg.slice(0,6).map(function(x){return esc(x);}).join('、')+(chg.length>6?' 等':'')+'。';
+      bar.parentNode.insertBefore(d,bar);
+    }
+  }
+}
+
+function renderWatch(){
+  const w=loadW(); const codes=Object.keys(w);
+  const out=document.getElementById('out');
+  if(!codes.length){
+    out.innerHTML='<div class="list"><h2>我的池子 · 0 家</h2><div class="lh">在任意卡片上点“＋ 加入我的池子”，这里就会出现它。池子存在你这台浏览器里，不联网、不上传，换设备不会带走。<br>加上判断之后，这里会给你算一次对账：你标“会落地”的那几家，实际落地了几家。</div></div>';
+    return;
+  }
+  const arr=codes.map(function(k){ return D.cards[k]; }).filter(Boolean);
+  arr.sort(function(a,b){ return String(a.code).localeCompare(String(b.code)); });
+  let yes=0,no=0,hitYes=0,hitNo=0;
+  arr.forEach(function(c){
+    const cl=(w[c.code]||{}).call;
+    if(c.state==='INCUMBENT') return;
+    if(cl==='yes'){ yes++; if(c.state==='ENTRY') hitYes++; }
+    if(cl==='no'){ no++; if(c.state!=='ENTRY') hitNo++; }
+  });
+  let h='<div class="list"><h2>我的池子 · '+arr.length+' 家</h2><div class="lh">点任一家进完整卡片，在卡片上改判断。判断只存本地。</div>';
+  arr.forEach(function(c){
+    const cl=(w[c.code]||{}).call;
+    const mark = cl==='yes' ? '<span style="color:#1a7f37">判断会落地</span>'
+               : (cl==='no' ? '<span style="color:#9a6700">判断是吹</span>'
+               : '<span style="color:#94a3b8">未下判断</span>');
+    const g=hardGap(c);
+    const tail = (c.state==='INCUMBENT') ? '存量玩家' : ((c.t0?('首提 '+c.t0):'首提 —')+(g?('，'+g.gap+' 年落地'):''));
+    h+=rowHtml(c, mark+' · '+tail, true);
+  });
+  h+='</div>';
+  if(yes||no){
+    h+='<div class="recon"><div style="font-size:14px;color:#475569;margin-bottom:8px">我的对账</div>';
+    if(yes) h+='<div>“会落地” <b>'+yes+'</b> 家 · 已落地 <b>'+hitYes+'</b> 家 · 命中 <b>'+(Math.round(hitYes/yes*100))+'%</b></div>';
+    if(no) h+='<div style="margin-top:8px">“是吹” <b>'+no+'</b> 家 · 确实没落地 <b>'+hitNo+'</b> 家 · 命中 <b>'+(Math.round(hitNo/no*100))+'%</b></div>';
+    h+='<div style="margin-top:12px;font-size:13px;color:#64748b;line-height:1.8">对账只算你标过的公司，存量玩家不参与（它本来就在做）。等 2026 年报出来，你的判断和实际兑现一对上，你这套眼光准不准就有数了。</div></div>';
+  }
+  out.innerHTML=h; bindRows();
+}
+
+document.getElementById('wopen').onclick=function(){
+  renderWatch();
+  window.scrollTo({top:document.getElementById('out').offsetTop-24,behavior:'smooth'});
+};
 
 function renderMiss(q){
   const out=document.getElementById('out');
@@ -346,9 +534,10 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
   };
 });
 (function boot(){
+  refreshWbar(); checkChanges();
   var h=location.hash||'';
-  var m=h.match(/^#list=(entry|unverified|hidden)$/);
-  if(m){ renderList(m[1]); return; }
+  var m=h.match(/^#list=(entry|unverified|hidden|watch)$/);
+  if(m){ if(m[1]==='watch'){ renderWatch(); } else { LIST_LIMIT=30; renderList(m[1]); } return; }
   var q=h.match(/^#q=(.+)$/);
   if(q){ var v=decodeURIComponent(q[1]); document.getElementById('q').value=v; go(v); return; }
   render('601689');
