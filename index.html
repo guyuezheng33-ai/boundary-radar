@@ -854,11 +854,27 @@ function renderMulti(items){
     });
     h+='</tbody></table></div>';
     h+='<div class="cmptip">“真动作”指当年年报里已经有子公司、募投、量产或订单；“首提”指这件事第一次出现在年报里的年份。<b>间隔一栏写“同年”的，是首次提及和第一个真动作落在同一份年报里——那是确认它已经做了，不构成提前量</b>；间隔有年数的，才是先喊后做，那一段才叫提前量。</div>';
+    h+='<div style="margin-top:12px;display:flex;gap:10px;align-items:center"><button class="wbtn" id="cmpCopy">复制成表格（贴进 Excel）</button><span id="cmpMsg" style="font-size:12.5px;color:#64748b"></span></div>';
   }
   if(miss.length) h+='<div class="warn" style="margin-top:12px">没找到：'+miss.map(function(x){return esc(x);}).join('、')+'（不在 2,046 家内）</div>';
   h+='</div>';
   const out=document.getElementById('out');
   out.innerHTML=h;
+  var _cb=document.getElementById('cmpCopy');
+  if(_cb) _cb.onclick=function(){
+    var rows=[['公司','代码','状态','首提','真动作','间隔','真动作句',''+LASTY+'提及','证据档']];
+    ok.forEach(function(c){
+      var g=hardGap(c); var t=tierOf(c);
+      rows.push([c.name,c.code,(c.stateLabel||c.state),(c.t0==null?'':(''+c.t0)),(g?(''+g.fh):''),
+        (g?(g.gap>0?(g.gap+'年'):'同年'):''),(''+(c.n_hard||0)),(''+heat(c)),t.lab]);
+    });
+    var txt=rows.map(function(r){return r.join('\t');}).join('\n');
+    var msg=document.getElementById('cmpMsg');
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ if(msg) msg.textContent='已复制 '+ok.length+' 行，直接粘贴到 Excel'; },
+        function(){ if(msg) msg.textContent='复制失败，请手动选中表格'; });
+    } else { if(msg) msg.textContent='当前浏览器不支持一键复制'; }
+  };
   out.querySelectorAll('.cmp tr[data-code]').forEach(function(r){
     r.onclick=function(){
       document.getElementById('q').value=r.dataset.code;
