@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>边界雷达 · 代码即时查询</title>
 <style>
+.basis{display:inline-block;margin-left:6px;padding:2px 9px;font-size:12px;border-radius:999px;border:1px dashed #cbd5e1;color:#64748b;background:#fbfdff;vertical-align:middle}
+.basis.lead{border-color:#0b63c5;color:#0b63c5;background:#eff6ff;border-style:solid}
+.basis.watch{border-color:#d97706;color:#b45309;background:#fffbeb;border-style:solid}
+.hd .basis{font-size:12.5px !important;padding:2px 9px !important;line-height:1.7 !important;font-weight:400 !important}
+
 .why{margin-top:6px;display:inline-block;padding:2px 9px;font-size:12px;border:1px solid #dbe2ea;border-radius:999px;color:#475569;background:#fff;cursor:pointer}
 .why:hover{border-color:#0b63c5;color:#0b63c5}
 .whybox{margin-top:8px;padding:10px 13px;background:#f8fafc;border:1px solid #e5eaf1;border-radius:8px;font-size:13px;line-height:1.95;color:#334155}
@@ -306,7 +311,7 @@ function render(code){
   const c = CUT ? cutCard(c0, CUT) : c0;
   const t = (x)=> x==null ? '—' : x;
   let h = '<div class="card">';
-  h += '<div class="hd"><span class="nm">'+esc(c.name)+'</span><span class="cd">'+c.code+'</span>'+badge(c)+tier(c)+'</div>';
+  h += '<div class="hd"><span class="nm">'+esc(c.name)+'</span><span class="cd">'+c.code+'</span>'+badge(c)+tier(c)+basis(c)+'</div>';
   h += '<div class="verdict">'+verdict(c)+'</div>';
   if(c0.state!=='HIDDEN' || CUT) h += cutBar(CUT||0);
   if(CUT) h += '<div class="cutnote">这是你在 '+CUT+' 年翻开这份年报时能看到的全部信息——'+CUT+' 年之后的句子全部隐藏，状态按当年重算。柱子的高度是当年全库句子计数，下面列出的是代表句。往右拨一格，看判断成不成立。</div>';
@@ -420,6 +425,24 @@ function tierOf(c){
   if(hard>=1 || n>=2) return {cls:'t2',lab:'证据中等'};
   return {cls:'t1',lab:'证据单薄'};
 }
+function basisOf(c){
+  const hy=(c.evidence||[]).filter(function(e){return e.strength==='HARD';}).map(function(e){return +e.year;}).sort();
+  const t0=c.t0;
+  if(!hy.length){
+    if(c.state==='ENTRY_UNVERIFIED') return {cls:'watch',lab:'观察中·还没动作',tip:'这家喊了，但年报里还没有落地的动作，属于在等'};
+    if(c.state==='HIDDEN') return {cls:'',lab:'没喊但做了',tip:'年报不提这件事，动作在募投、收入或客户名单里'};
+    return null;
+  }
+  if(t0==null) return {cls:'',lab:'动作年份已确认',tip:''};
+  const g=hy[0]-t0;
+  if(g<=0) return {cls:'',lab:'同期识别·不算提前量',tip:'首次提及和首个真动作发生在同一份年报里。这是确认它已经做了，不是提前预测它要做'};
+  return {cls:'lead',lab:'提前 '+g+' 年看出要动',tip:'先喊了 '+g+' 年，第 '+(g+1)+' 个年头才出现真动作。这一段就是提前量'};
+}
+function basis(c){
+  const b=basisOf(c); if(!b) return '';
+  return '<span class="basis '+b.cls+'" title="'+(b.tip||'')+'">'+b.lab+'</span>';
+}
+
 function tier(c){
   const t=tierOf(c);
   return '<span class="tier '+t.cls+'" title="按真动作句数与相关句数分为三档">'+t.lab+'</span>';
@@ -792,13 +815,13 @@ function renderMulti(items){
         +'<td>'+badge(c)+'</td>'
         +'<td>'+(c.t0==null?'—':c.t0)+'</td>'
         +'<td>'+(g?g.fh:'—')+'</td>'
-        +'<td>'+(g?(g.gap>0?g.gap+' 年':'当年'):'—')+'</td>'
+        +'<td>'+(g?(g.gap>0?g.gap+' 年':'<span style="color:#94a3b8">同年</span>'):'—')+'</td>'
         +'<td>'+((c.n_hard||0)+' 句')+'</td>'
         +'<td>'+heat(c)+' 次</td>'
         +'<td><span class="tier '+t.cls+'">'+t.lab.replace('证据','')+'</span></td></tr>';
     });
     h+='</tbody></table></div>';
-    h+='<div class="cmptip">“真动作”指当年年报里已经有子公司、募投、量产或订单；“首提”指这件事第一次出现在年报里的年份。间隔越大，说明喊得越早、做得越晚。</div>';
+    h+='<div class="cmptip">“真动作”指当年年报里已经有子公司、募投、量产或订单；“首提”指这件事第一次出现在年报里的年份。<b>间隔一栏写“同年”的，是首次提及和第一个真动作落在同一份年报里——那是确认它已经做了，不构成提前量</b>；间隔有年数的，才是先喊后做，那一段才叫提前量。</div>';
   }
   if(miss.length) h+='<div class="warn" style="margin-top:12px">没找到：'+miss.map(function(x){return esc(x);}).join('、')+'（不在 2,046 家内）</div>';
   h+='</div>';
