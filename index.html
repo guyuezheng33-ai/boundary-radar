@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>边界雷达 · 代码即时查询</title>
 <style>
+.cutbar{margin:12px 0 6px;font-size:13.5px;color:#64748b;line-height:1.9}
+.cutbar .cutlab{margin-right:6px}
+.cutbar a{display:inline-block;padding:3px 10px;margin:0 4px 4px 0;border:1px solid #dbe2ea;border-radius:999px;color:#334155;text-decoration:none;background:#fff}
+.cutbar a:hover{border-color:#0b63c5;color:#0b63c5}
+.cutbar a.on{background:#0b63c5;border-color:#0b63c5;color:#fff}
+.cutnote{margin:6px 0 12px;padding:9px 12px;background:#eef4ff;border-left:3px solid #0b63c5;font-size:13.5px;color:#1e3a5f;border-radius:0 6px 6px 0;line-height:1.7}
+
 *{box-sizing:border-box}
 body{margin:0;background:#f5f7fa;color:#1f2328;font:15px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 .wrap{max-width:960px;margin:0 auto;padding:28px 20px 60px}
@@ -191,6 +198,36 @@ const chips = document.getElementById('chips');
 CHIPS.forEach(c=>{ if(!D.cards[c]) return; const d=document.createElement('div'); d.className='chip';
   d.textContent = c+' '+D.cards[c].name; d.onclick=()=>{document.getElementById('q').value=c; render(c);}; chips.appendChild(d); });
 function esc(s){ return String(s==null?'':s).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+let CUT=null, LASTCODE=null;
+
+function cutCard(c0,y){
+  const ev=(c0.evidence||[]).filter(function(e){ return +e.year<=y; });
+  const hard=ev.filter(function(e){ return e.strength==='HARD'; });
+  const soft=ev.filter(function(e){ return e.strength==='SOFT'; });
+  const idx=y-2019;
+  const series=(c0.series||[]).map(function(v,i){ return i<=idx? v : null; });
+  const hs=hard.map(function(e){ return +e.year; }).sort();
+  let state,label;
+  if(hs.length){ state='ENTRY'; label='截至 '+y+' 年：已落地'; }
+  else if(soft.length){ state='ENTRY_UNVERIFIED'; label='截至 '+y+' 年：只表态'; }
+  else if(c0.state==='INCUMBENT'){ state='INCUMBENT'; label='截至 '+y+' 年：存量玩家'; }
+  else if(c0.state==='HIDDEN'){ state='HIDDEN'; label='截至 '+y+' 年：还没喊'; }
+  else { state='NONE'; label='截至 '+y+' 年：无信号'; }
+  const ty=ev.length? Math.min.apply(null, ev.map(function(e){ return +e.year; })) : null;
+  const o=Object.assign({},c0);
+  o.state=state; o.stateLabel=label; o.evidence=ev; o.series=series;
+  o.t0=ty; o.n_hard=hard.length; o.n_soft=soft.length; o.n_l1=ev.length;
+  return o;
+}
+
+function cutBar(y){
+  const ys=[2019,2020,2021,2022,2023,2024,2025];
+  return '<div class="cutbar"><span class="cutlab">把时间拨回去看：</span>'
+    + '<a href="javascript:void 0" data-cut="0"'+(CUT?'':' class="on"')+'>现在</a>'
+    + ys.map(function(k){ return '<a href="javascript:void 0" data-cut="'+k+'"'+(CUT===k?' class="on"':'')+'>'+k+'</a>'; }).join('')
+    + '</div>';
+}
+
 function badge(c){ const m={ENTRY:'b-entry',ENTRY_UNVERIFIED:'b-un',INCUMBENT:'b-inc',NONE:'b-none',HIDDEN:'b-hidden'};
   const hasHard=(c.evidence||[]).some(e=>e.strength==='HARD');
   let lab = c.stateLabel || c.state;
@@ -204,12 +241,16 @@ function bars(series){
 }
 function render(code){
   const out = document.getElementById('out');
-  const c = D.cards[code];
-  if(!c){ renderMiss(code); return; }
+  LASTCODE = code;
+  const c0 = D.cards[code];
+  if(!c0){ renderMiss(code); return; }
+  const c = CUT ? cutCard(c0, CUT) : c0;
   const t = (x)=> x==null ? '—' : x;
   let h = '<div class="card">';
   h += '<div class="hd"><span class="nm">'+esc(c.name)+'</span><span class="cd">'+c.code+'</span>'+badge(c)+tier(c)+'</div>';
   h += '<div class="verdict">'+verdict(c)+'</div>';
+  if(c0.state!=='HIDDEN' || CUT) h += cutBar(CUT||0);
+  if(CUT) h += '<div class="cutnote">这是你在 '+CUT+' 年翻开这份年报时能看到的全部信息——'+CUT+' 年之后的句子全部隐藏，状态按当年重算。柱子的高度是当年全库句子计数，下面列出的是代表句。往右拨一格，看判断成不成立。</div>';
   if(c.t0q==='list') h += '<div class="warn">首次出现“机器人”是在一段行业列举里（“机器人、人工智能、新能源等”这类并列），不是一句“本公司要做机器人”。所以这个首次提及年份要打折看，间隔也可能被高估。</div>';
   if(c.state==='HIDDEN'){
     const serSum=(c.series||[]).reduce(function(a,b){return a+(b||0);},0);
@@ -223,13 +264,13 @@ function render(code){
       + '</div>';
   } else {
     h += '<div class="grid">'
-      + '<div class="kv"><div class="k">'+LASTY+' 年报提到</div><div class="v">'+(((c.series||[])[c.series.length-1]!=null)?c.series[c.series.length-1]:'—')+' <small>次</small></div></div>'
+      + '<div class="kv"><div class="k">'+(CUT? CUT+' 年这份年报提到' : LASTY+' 年报提到')+'</div><div class="v">'+(function(){ var arr=c.series||[]; var v=CUT? arr[Math.min(CUT-2019,arr.length-1)] : arr[arr.length-1]; return (v!=null?v:'—'); })()+' <small>次</small></div></div>'
       + '<div class="kv"><div class="k">首次提及年份</div><div class="v">'+t(c.t0)+'</div></div>'
-      + '<div class="kv"><div class="k">相关句子</div><div class="v">'+c.n_l1+' <small>句（'+(c.state==='NONE'?'0 句构成动作':(c.n_hard+' 句真动作'))+'）</small></div></div>'
-      + '<div class="kv"><div class="k">提及密度：之前→之后</div><div class="v">'+c.pre+'→'+c.post+'</div></div>'
+      + '<div class="kv"><div class="k">'+(CUT?'截至该年相关句子':'相关句子')+'</div><div class="v">'+c.n_l1+' <small>句（'+(c.state==='NONE'?'0 句构成动作':(c.n_hard+' 句真动作'))+'）</small></div></div>'
+      + '<div class="kv"><div class="k">'+(CUT?'提及密度':'提及密度：之前→之后')+'</div><div class="v">'+(CUT?'时点视角下不看密度':(c.pre+'→'+c.post))+'</div></div>'
       + '</div>';
   }
-  h += '<h3>年报里提到机器人的次数（2019–2025）</h3>'+bars(c.series);
+  h += '<h3>年报里提到机器人的次数（2019–'+(CUT||2025)+'）</h3>'+bars(c.series);
   const ST={HARD:'真动作',SOFT:'仅提及'}, EN={CROSS:'跨界进入',UPGRADE:'原有业务升级',NEW:'新设主体'};
   const KW=/机器人|人形|谐波|关节|丝杠|丝杆|灵巧手|伺服/;
   const seen=new Set();
@@ -374,6 +415,9 @@ function bindActions(){
   });
   out.querySelectorAll('[data-prompt]').forEach(function(b){
     b.onclick=function(){ copyText(buildPrompt(b.dataset.prompt),b); };
+  });
+  out.querySelectorAll('[data-cut]').forEach(function(b){
+    b.onclick=function(){ const v=+b.dataset.cut; CUT=v||null; if(LASTCODE) render(LASTCODE); };
   });
 }
 
