@@ -355,6 +355,7 @@ function actions(c){
   h+='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">';
   h+='<button class="wbtn'+(w[c.code]?' on':'')+'" data-watch="'+c.code+'">'+(w[c.code]?'\u2713 已在池子':'\uff0b 加入我的池子')+'</button>';
   h+='<button class="copy" data-copy="'+c.code+'">复制这段判断</button>';
+  h+='<button class="copy" data-prompt="'+c.code+'">复制小浣熊提示词</button>';
   h+='</div>';
   return h;
 }
@@ -370,8 +371,45 @@ function bindActions(){
   out.querySelectorAll('[data-copy]').forEach(function(b){
     b.onclick=function(){ copyCard(b.dataset.copy,b); };
   });
+  out.querySelectorAll('[data-prompt]').forEach(function(b){
+    b.onclick=function(){ copyText(buildPrompt(b.dataset.prompt),b); };
+  });
 }
 
+function buildPrompt(code){
+  const c=D.cards[code]; if(!c) return '';
+  const ys=(D.meta&&D.meta.years)||[];
+  const y0=ys.length?ys[0]:2019, y1=ys.length?ys[ys.length-1]:2025;
+  let t='';
+  t+='按 BoundaryRadar V1 协议完成 '+c.name+'（'+code+'）'+y0+'–'+y1+' 年报的全文判定。\n\n';
+  t+='一、任务\n';
+  t+='1. 在全部年报 PDF 里找出所有出现“机器人”“执行器”“减速器”“丝杠”“伺服”“关节模组”的原句，逐条记下页码。\n';
+  t+='2. 把每句分成三类：本公司真动作 / 仅表态 / 噪声。\n';
+  t+='3. 真动作只认五类：募投项目、设立子公司或独立事业部、量产或批量交付、订单中标或定点、明确披露的机器人业务收入。\n';
+  t+='4. 下列一律算噪声，不计动作：用机器人干自己的活（车间、产线、自动化改造、焊接、搬运）；行业展望与市场规模引用；成立专项小组、研究院、可行性研究；“不排除”“择机”“时机成熟”；人名与履历；断句错导致主语不在本公司。\n\n';
+  t+='二、要给出的结论\n';
+  t+='· 首次业务提及：哪一年、第几页、原话。若首次出现只是行业列举（“机器人、人工智能、新能源等”这类并列），明确说明。\n';
+  t+='· 首个真动作：哪一年、第几页、原话，属于五类中的哪一类。\n';
+  t+='· 间隔：首次提及到首个真动作隔了几年。\n';
+  t+='· 状态：已落地 / 只喊了没落地 / 没喊口号已在做 / 无信号。\n\n';
+  t+='三、硬要求\n';
+  t+='· 每条引文必须能在原文里逐字找到：去掉 PDF 换行后做子串校验，找不到的不要写进去。\n';
+  t+='· 不确定就写“拿不准”，不要补写原文没有的话。\n';
+  t+='· 输出一份单文件 HTML 边界卡片，深色底，含结论区、证据区（年份+页码+原话）、提及次数逐年柱状。\n';
+  return t;
+}
+function copyText(txt,btn){
+  function done(){ if(btn){ const o=btn.textContent; btn.textContent='已复制'; setTimeout(function(){btn.textContent=o;},1600); } }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(function(){ fb(); });
+  } else { fb(); }
+  function fb(){
+    const ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); done();
+  }
+}
 function copyCard(code,btn){
   const c=D.cards[code]; if(!c) return;
   const ST={HARD:'真动作',SOFT:'仅提及'};
