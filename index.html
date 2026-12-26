@@ -548,7 +548,7 @@ function renderList(kind){
   let h='<div class="list"><h2>'+STATE_LABEL[kind]+' · '+total+' 家</h2><div class="lh">'+STATE_DESC[kind]+'</div>';
   if(kind==='unverified'){
     h+='<div class="sorthint">这 '+total+' 家都在讲、都还没做，一家一家看显然不行。<b>先看哪家？</b>'
-      +'按“2025 年报提了多少次”排：讲得越多，说明这件事在公司内部还在加码。历史样本里，当年讲 3 句以上的两年兑现率 62.5%，只讲 1 句的 26.2%（p=0.042，样本 8 家，方向可信但不算厚）。'
+      +'按“2025 年报提了多少次”排：讲得越多，说明这件事在公司内部还在加码。这条排序是经验判断，不是统计结论：讲得多说明内部还在加码，讲一句多半是蹭个概念。'
       +'<br><a href="javascript:void 0" id="sortBtn" style="color:#0b63c5;text-decoration:none">当前按 '+(SORT==='heat'?'热度':'首提年份')+' 排 · 点此切换</a></div>';
   }
   show.forEach(function(c){
