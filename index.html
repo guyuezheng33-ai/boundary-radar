@@ -5,6 +5,8 @@
 .basis.lead{border-color:#0b63c5;color:#0b63c5;background:#eff6ff;border-style:solid}
 .basis.watch{border-color:#d97706;color:#b45309;background:#fffbeb;border-style:solid}
 .hd .basis{font-size:12.5px !important;padding:2px 9px !important;line-height:1.7 !important;font-weight:400 !important}
+.peer{margin:10px 0 2px;padding:9px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:13.5px;color:#475569;line-height:1.85}
+.peer b{color:#0f172a}
 
 .why{margin-top:6px;display:inline-block;padding:2px 9px;font-size:12px;border:1px solid #dbe2ea;border-radius:999px;color:#475569;background:#fff;cursor:pointer}
 .why:hover{border-color:#0b63c5;color:#0b63c5}
@@ -313,6 +315,19 @@ function render(code){
   let h = '<div class="card">';
   h += '<div class="hd"><span class="nm">'+esc(c.name)+'</span><span class="cd">'+c.code+'</span>'+badge(c)+tier(c)+basis(c)+'</div>';
   h += '<div class="verdict">'+verdict(c)+'</div>';
+  if(c0.industry && c0.t0 && !CUT){
+    var _ps = Object.values(D.cards).filter(function(x){return x.industry===c0.industry && x.t0;});
+    if(_ps.length>1){
+      var _ear = _ps.filter(function(x){return x.t0<c0.t0;}).sort(function(a,b){return a.t0-b.t0;});
+      var _land = _ps.filter(function(x){return x.state==='ENTRY'||x.state==='HIDDEN';});
+      var _t = '<b>'+esc(c0.industry)+'</b>里，'+_ps.length+' 家喊过机器人';
+      if(_ear.length===0){ _t += '，它是<b>喊得最早的那一批</b>'; }
+      else { _t += '，<b>'+_ear.length+'</b> 家喊得比它早'+(_ear[0].t0<c0.t0?'（最早是'+esc(_ear[0].name)+'，'+_ear[0].t0+' 年）':''); }
+      if(_land.length) _t += '；其中 '+_land.length+' 家年报里已经有真动作';
+      _t += '。早喊不等于做得早，年报里都是口号也得逐句看。';
+      h += '<div class="peer">'+_t+'</div>';
+    }
+  }
   if(c0.state!=='HIDDEN' || CUT) h += cutBar(CUT||0);
   if(CUT) h += '<div class="cutnote">这是你在 '+CUT+' 年翻开这份年报时能看到的全部信息——'+CUT+' 年之后的句子全部隐藏，状态按当年重算。柱子的高度是当年全库句子计数，下面列出的是代表句。往右拨一格，看判断成不成立。</div>';
   if(c.t0q==='list') h += '<div class="warn">首次出现“机器人”是在一段行业列举里（“机器人、人工智能、新能源等”这类并列），不是一句“本公司要做机器人”。所以这个首次提及年份要打折看，间隔也可能被高估。</div>';
