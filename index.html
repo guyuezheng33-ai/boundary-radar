@@ -336,7 +336,14 @@ function setCall(code,v){
   const w=loadW();
   if(!w[code]) w[code]={t:Date.now(),call:null};
   w[code].call = (w[code].call===v?null:v);
+  if(w[code].call){ w[code].ct=Date.now(); } else { delete w[code].ct; }
   saveW(w);
+}
+function callWin(ct){
+  if(!ct) return null;
+  const d=new Date(ct), y=d.getFullYear(), m=('0'+(d.getMonth()+1)).slice(-2);
+  const dueY=y+1, due=new Date(dueY,4,1).getTime();
+  return {txt:'判断于 '+y+'-'+m+' · 核验点 '+dueY+' 年报', overdue:Date.now()>due, dueY:dueY};
 }
 
 function actions(c){
@@ -427,15 +434,22 @@ function renderWatch(){
     if(cl==='yes'){ yes++; if(c.state==='ENTRY') hitYes++; }
     if(cl==='no'){ no++; if(c.state!=='ENTRY') hitNo++; }
   });
-  let h='<div class="list"><h2>我的池子 · '+arr.length+' 家</h2><div class="lh">点任一家进完整卡片，在卡片上改判断。判断只存本地。</div>';
+  let dueN=0;
+  arr.forEach(function(c){ const cw=callWin((w[c.code]||{}).ct); if(cw && cw.overdue) dueN++; });
+  let h='';
+  if(dueN) h+='<div class="alert">你池子里有 '+dueN+' 家到了核验点——下一份年报该出了，点开看你的判断还成不成立。</div>';
+  h+='<div class="list"><h2>我的池子 · '+arr.length+' 家</h2><div class="lh">点任一家进完整卡片，在卡片上改判断。判断只存本地。<br>下判断时记一笔日期，核验点定在下一份年报——到期这里会提醒你回来对一次。</div>';
   arr.forEach(function(c){
-    const cl=(w[c.code]||{}).call;
+    const cw0=(w[c.code]||{});
+    const cl=cw0.call;
     const mark = cl==='yes' ? '<span style="color:#1a7f37">判断会落地</span>'
                : (cl==='no' ? '<span style="color:#9a6700">判断是吹</span>'
                : '<span style="color:#94a3b8">未下判断</span>');
     const g=hardGap(c);
     const tail = (c.state==='INCUMBENT') ? '存量玩家' : ((c.t0?('首提 '+c.t0):'首提 —')+(g?('，'+g.gap+' 年落地'):''));
-    h+=rowHtml(c, mark+' · '+tail, true);
+    const cw=callWin(cw0.ct);
+    const extra = cw ? (' · <span style="color:'+(cw.overdue?'#b42318':'#64748b')+'">'+(cw.overdue?'该核验了：':'')+cw.txt+'</span>') : '';
+    h+=rowHtml(c, mark+' · '+tail+extra, true);
   });
   h+='</div>';
   if(yes||no){
