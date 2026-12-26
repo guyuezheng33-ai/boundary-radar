@@ -118,6 +118,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .t3{background:#e7f6ec;color:#1a7f37}
 .t2{background:#fff4e0;color:#9a6700}
 .t1{background:#fdecec;color:#b42318}
+.t0{background:#f1f5f9;color:#94a3b8}
 .copy{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:7px 15px;font-size:14px;color:#475569;cursor:pointer;font-family:inherit}
 .copy:hover{background:#f1f5f9}
 .recon{margin:18px 0;padding:16px 18px;border-radius:12px;background:#f0f7ff;border:1px solid #cfe3ff;font-size:15px;color:#334}
@@ -168,9 +169,9 @@ html,body{max-width:100%;overflow-x:hidden}
 <div class="click" data-list="hidden"><b>13</b><span>家没喊口号、已在做</span></div>
 <div><b>2.66&times;</b><span>OR 3.35，p=1.1e-08</span></div>
 </div>
-<div class="statline">在 535 家可逐年追溯的样本里，喊过机器人、当年却没有任何具体投入的 <b>140 家</b>，有 <b>29.3%</b> 在之后两年真落地；同期完全没提过的 2,418 个公司-年只有 <b>11.0%</b>。41 家兑现里 36 家就落在次年年报。</div>
+<div class="statline">在 535 家可逐年追溯的样本里，喊过机器人、当年却没有任何具体投入的 <b>140 家</b>，有 <b>29.3%</b> 在之后两年真落地；同期完全没提过的 2,418 个公司-年只有 <b>11.0%</b>。41 个兑现样本里 36 个就落在次年财报。</div>
 </div>
-<div class="hero-n"><b>只数词频会把你带到反方向。</b>2,046 家里数“机器人”出现次数，排序是绿的谐波 74、汇川 52、拓普 30、双环 22、三花 13——绿的谐波本来就做谐波减速器，最“像机器人”的恰恰不是刚跨界的那家。所以这里不数词，让模型逐句读：主语是不是本公司、有没有投入动作、有没有越过既有边界。4,688 句双通道判定，一致率 82.8%、κ=0.752，808 句分歧全部可查；<b>判定只用当年及以前的年报，兑现只认之后的年份，中间不偷看</b>——41 家兑现里 36 家（87.8%）就在次年年报落地。2,046 家、11,324 份年报共 245 万页，全量解析 2,721 秒（45.4 分钟）。<b>还有一批是“闷声做”的——年报里几乎不出现“机器人”，却已经在量产供货，就是上面第三个入口里的 13 家。</b></div>
+<div class="hero-n"><b>只数词频会把你带到反方向。</b>2,046 家里数“机器人”出现次数，排序是绿的谐波 74、汇川 52、拓普 30、双环 22、三花 13——绿的谐波本来就做谐波减速器，最“像机器人”的恰恰不是刚跨界的那家。所以这里不数词，让模型逐句读：主语是不是本公司、有没有投入动作、有没有越过既有边界。4,688 句双通道判定，一致率 82.8%、κ=0.752，808 句分歧全部可查；<b>判定只用当年及以前的年报，兑现只认之后的年份，中间不偷看</b>——41 个兑现样本里 36 个（87.8%）就在次年财报落地。2,046 家、11,324 份年报共 245 万页，全量解析 2,721 秒（45.4 分钟）。<b>还有一批是“闷声做”的——年报里几乎不出现“机器人”，却已经在量产供货，就是上面第三个入口里的 13 家。</b></div>
 </div>
 <div class="wbar"><div class="wt">我的池子：<b id="wn">0</b> 家<span id="wchg" style="color:#9a6700;font-size:13px"></span></div><button class="wbtn" id="wopen">打开我的池子</button></div>
 <div class="bar"><input id="q" placeholder="输代码或公司名，多个用空格隔开" maxlength="40" autocomplete="off" style="letter-spacing:0;font-size:17px"><button id="go">查询</button></div>
@@ -222,7 +223,7 @@ function render(code){
     h += '<div class="grid">'
       + '<div class="kv"><div class="k">'+LASTY+' 年报提到</div><div class="v">'+(((c.series||[])[c.series.length-1]!=null)?c.series[c.series.length-1]:'—')+' <small>次</small></div></div>'
       + '<div class="kv"><div class="k">首次提及年份</div><div class="v">'+t(c.t0)+'</div></div>'
-      + '<div class="kv"><div class="k">相关句子</div><div class="v">'+c.n_l1+' <small>句（'+c.n_hard+' 句真动作）</small></div></div>'
+      + '<div class="kv"><div class="k">相关句子</div><div class="v">'+c.n_l1+' <small>句（'+(c.state==='NONE'?'0 句构成动作':(c.n_hard+' 句真动作'))+'）</small></div></div>'
       + '<div class="kv"><div class="k">提及密度：之前→之后</div><div class="v">'+c.pre+'→'+c.post+'</div></div>'
       + '</div>';
   }
@@ -232,12 +233,22 @@ function render(code){
   const seen=new Set();
   const evs=(c.evidence||[]).filter(e=>{ const k=(e.text||'').slice(0,40); if(seen.has(k)) return false; seen.add(k); return true; })
     .sort((a,b)=>(KW.test(b.text||'')?1:0)-(KW.test(a.text||'')?1:0));
-  h += '<h3>年报原话（首次提及 + 真动作）</h3>';
-  h += evs.length? evs.map(e=>'<div class="ev '+(e.strength==='HARD'?'hard':'soft')+'"><div class="m">'
-      + e.year+' 年报 · 第 '+e.page+' 页 · '+(ST[e.strength]||e.strength)+' · '+(EN[e.entrant]||esc(e.entrant))
+  h += '<h3>'+(c.state==='NONE'?'年报原话（提到机器人的句子）':'年报原话（首次提及 + 真动作）')+'</h3>';
+  h += evs.length? evs.map(function(e){
+      var conflict = (c.state==='NONE' && e.strength==='HARD');
+      return '<div class="ev '+((e.strength==='HARD'&&!conflict)?'hard':'soft')+'"><div class="m">'
+      + e.year+' 年报 · 第 '+e.page+' 页 · '+(conflict?'句子含动作词':(ST[e.strength]||e.strength))+' · '+(EN[e.entrant]||esc(e.entrant))
       + (e.src==='manual'?' · 逐句人工复核':(e.src==='rule'?' · 规则层判定':(e.agree?' · 双通道一致':' · 一方升级')))
-      + (e.demote==='plan'?' · <b style="color:#9a6700">计划性表述，不计动作</b>':'')+'</div><div class="t">'
-      + esc(e.text)+'</div></div>').join('') : '<div class="warn">该窗口内未见本公司跨界动作句。</div>';
+      + (e.demote==='plan'?' · <b style="color:#9a6700">计划性表述，不计动作</b>':'')
+      + (conflict?' · <b style="color:#94a3b8">公司层面未构成机器人业务</b>':'')+'</div><div class="t">'
+      + esc(e.text)+'</div></div>';
+    }).join('') : '<div class="warn">该窗口内未见本公司跨界动作句。</div>';
+  if(c.state==='NONE' && evs.some(function(e){return e.strength==='HARD';})){
+    h += '<div class="warn">这家在年报里提到过机器人，但句子看下来要么是用机器人干自己的活（车间、产线、自动化改造），要么是行业展望、成立小组、"不排除"，要么是断句错。所以公司层面不给动作，只把这句摊开让你自己看。</div>';
+  }
+  if(c.state==='ENTRY' && evs.length && !evs.some(function(e){return e.strength==='HARD';})){
+    h += '<div class="warn">这张卡抽到的展示句都是表态，真动作没抽进来。该公司的真动作见判定表 scores_universe.csv 对应行。</div>';
+  }
   if(evs.length && !evs.some(e=>KW.test(e.text||''))) h += '<div class="warn">这几句没有直接出现“机器人”，属产业链上游部件（减速器／丝杠／执行器），可能同时供汽车等其他行业——点开原句自行判断。</div>';
   if(c.state==='HIDDEN'){
     const v=c.verify||{};
@@ -296,6 +307,7 @@ function hardGap(c){
 
 /* ---------- 我的池子 / 可信度 / 复制 ---------- */
 function tierOf(c){
+  if(c.state==='NONE') return {cls:'t0',lab:'无动作'};
   const ev=c.evidence||[];
   const hard=ev.filter(function(e){return e.strength==='HARD';}).length;
   const n=c.n_l1||0;
