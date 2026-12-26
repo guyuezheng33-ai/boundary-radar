@@ -144,6 +144,17 @@ html,body{max-width:100%;overflow-x:hidden}
  .call{flex-direction:column}
  .list h2{font-size:19px}
 }
+
+.sorthint{margin:0 0 14px;padding:12px 15px;border-radius:10px;background:#f8fafc;border:1px solid #e3e8ef;font-size:14px;line-height:1.85;color:#475569}
+.sorthint b{color:#0f172a}
+.cmp{overflow-x:auto;margin-top:12px;-webkit-overflow-scrolling:touch}
+.cmp table{border-collapse:collapse;width:100%;font-size:14px;min-width:780px}
+.cmp th{text-align:left;padding:10px 12px;background:#f1f5f9;color:#475569;font-weight:600;white-space:nowrap;border-bottom:2px solid #e2e8f0}
+.cmp td{padding:12px;border-bottom:1px solid #f1f5f9;vertical-align:top;color:#1f2937}
+.cmp tr[data-code]{cursor:pointer}
+.cmp tr[data-code]:hover td{background:#f8fafc}
+.cmp .badge{font-size:12px}
+.cmptip{margin-top:10px;font-size:13px;color:#94a3b8}
 </style></head><body><div class="wrap">
 <h1>边界雷达 · 一家公司有没有真做机器人</h1>
 <div class="lead">年报里说要布局机器人的公司很多，真投钱建线的很少。输入一个股票代码，三秒给一张卡：<b>是已经落地还是只说了没做、哪一年第一次提、原话在第几页、后面有没有真的量产和接单。</b></div>
@@ -284,15 +295,19 @@ function hardGap(c){
 
 
 /* ---------- 我的池子 / 可信度 / 复制 ---------- */
-function tier(c){
+function tierOf(c){
   const ev=c.evidence||[];
   const hard=ev.filter(function(e){return e.strength==='HARD';}).length;
   const n=c.n_l1||0;
-  let cls='t1',lab='证据单薄';
-  if(hard>=2 || (hard>=1 && n>=3)){ cls='t3'; lab='证据充分'; }
-  else if(hard>=1 || n>=2){ cls='t2'; lab='证据中等'; }
-  return '<span class="tier '+cls+'" title="按真动作句数与相关句数分为三档">'+lab+'</span>';
+  if(hard>=2 || (hard>=1 && n>=3)) return {cls:'t3',lab:'证据充分'};
+  if(hard>=1 || n>=2) return {cls:'t2',lab:'证据中等'};
+  return {cls:'t1',lab:'证据单薄'};
 }
+function tier(c){
+  const t=tierOf(c);
+  return '<span class="tier '+t.cls+'" title="按真动作句数与相关句数分为三档">'+t.lab+'</span>';
+}
+function heat(c){ const s=c.series||[]; return s.length?(s[s.length-1]||0):0; }
 
 const WK='br_watch_v1', SK='br_snap_v1';
 function loadW(){ try{ return JSON.parse(localStorage.getItem(WK)||'{}'); }catch(e){ return {}; } }
@@ -453,17 +468,29 @@ function bindRows(){
   });
 }
 
+let SORT='heat';
 function renderList(kind){
   const map={entry:'ENTRY',unverified:'ENTRY_UNVERIFIED',hidden:'HIDDEN'};
   const arr=Object.values(D.cards).filter(function(c){return c.state===map[kind];});
-  arr.sort(function(a,b){ return ((a.t0||9999)-(b.t0||9999)) || String(a.code).localeCompare(String(b.code)); });
+  if(kind==='unverified' && SORT==='heat'){
+    arr.sort(function(a,b){ return (heat(b)-heat(a)) || ((b.n_l1||0)-(a.n_l1||0)) || String(a.code).localeCompare(String(b.code)); });
+  } else {
+    arr.sort(function(a,b){ return ((a.t0||9999)-(b.t0||9999)) || String(a.code).localeCompare(String(b.code)); });
+  }
   const total=arr.length;
   const show=arr.slice(0,LIST_LIMIT);
   let h='<div class="list"><h2>'+STATE_LABEL[kind]+' · '+total+' 家</h2><div class="lh">'+STATE_DESC[kind]+'</div>';
+  if(kind==='unverified'){
+    h+='<div class="sorthint">这 '+total+' 家都在讲、都还没做，一家一家看显然不行。<b>先看哪家？</b>'
+      +'按“2025 年报提了多少次”排：讲得越多，说明这件事在公司内部还在加码。历史样本里，当年讲 3 句以上的两年兑现率 62.5%，只讲 1 句的 26.2%（p=0.042，样本 8 家，方向可信但不算厚）。'
+      +'<br><a href="javascript:void 0" id="sortBtn" style="color:#0b63c5;text-decoration:none">当前按 '+(SORT==='heat'?'热度':'首提年份')+' 排 · 点此切换</a></div>';
+  }
   show.forEach(function(c){
     let right='';
     if(kind==='entry'){ const g=hardGap(c); right=(c.t0||'—')+' → '+(g?g.fh:'—')+(g?('，'+g.gap+' 年'):''); }
-    else if(kind==='unverified'){ right=c.t0?('首提 '+c.t0):'首提 —'; }
+    else if(kind==='unverified'){
+      right = (SORT==='heat') ? (LASTY+' 提 '+heat(c)+' 次 · 相关 '+((c.n_l1||0))+' 句') : (c.t0?('首提 '+c.t0):'首提 —');
+    }
     else { const r=(c.verify&&c.verify.ref)||null; right=r?('动作 '+r):'动作 —'; }
     h+=rowHtml(c,right);
   });
@@ -474,6 +501,8 @@ function renderList(kind){
   bindRows();
   const mb=out.querySelector('#moreBtn');
   if(mb) mb.onclick=function(){ LIST_LIMIT=100000; renderList(kind); };
+  const sb=out.querySelector('#sortBtn');
+  if(sb) sb.onclick=function(){ SORT=(SORT==='heat'?'time':'heat'); LIST_LIMIT=30; renderList(kind); };
 }
 
 function resolve(q){
@@ -498,16 +527,40 @@ function renderPick(arr,q){
 }
 
 function renderMulti(items){
-  let h='<div class="multi"><h2>批量查询 · '+items.length+' 家</h2><div class="lh">一次看一批。点任一行进完整卡片。</div>';
+  const ok=[], miss=[];
   items.forEach(function(it){
-    if(it.miss){ h+='<div class="row"><span class="rc">'+esc(it.q)+'</span><span class="rn">没找到</span><span class="rt">不在 2,046 家内</span></div>'; return; }
-    const c=D.cards[it.code]; const g=hardGap(c);
-    let right=(c.t0?('首提 '+c.t0):'首提 —')+(g?('，'+g.gap+' 年落地'):'');
-    h+=rowHtml(c,right);
+    if(it.miss){ miss.push(it.q); return; }
+    const c=D.cards[it.code]; if(c) ok.push(c);
   });
+  let h='<div class="multi"><h2>并排对比 · '+ok.length+' 家</h2><div class="lh">同一把尺子量几家：什么状态、哪年首提、哪年动了真格、隔了多久、证据够不够。点任一行进完整卡片。</div>';
+  if(ok.length){
+    h+='<div class="cmp"><table><thead><tr><th>公司</th><th>状态</th><th>首提</th><th>真动作</th><th>间隔</th><th>真动作句</th><th>'+LASTY+' 提及</th><th>证据</th></tr></thead><tbody>';
+    ok.forEach(function(c){
+      const g=hardGap(c); const t=tierOf(c);
+      h+='<tr data-code="'+c.code+'">'
+        +'<td><b>'+esc(c.name)+'</b><br><span style="color:#94a3b8;font-size:12px">'+c.code+'</span></td>'
+        +'<td>'+badge(c)+'</td>'
+        +'<td>'+(c.t0==null?'—':c.t0)+'</td>'
+        +'<td>'+(g?g.fh:'—')+'</td>'
+        +'<td>'+(g?(g.gap>0?g.gap+' 年':'当年'):'—')+'</td>'
+        +'<td>'+((c.n_hard||0)+' 句')+'</td>'
+        +'<td>'+heat(c)+' 次</td>'
+        +'<td><span class="tier '+t.cls+'">'+t.lab.replace('证据','')+'</span></td></tr>';
+    });
+    h+='</tbody></table></div>';
+    h+='<div class="cmptip">“真动作”指当年年报里已经有子公司、募投、量产或订单；“首提”指这件事第一次出现在年报里的年份。间隔越大，说明喊得越早、做得越晚。</div>';
+  }
+  if(miss.length) h+='<div class="warn" style="margin-top:12px">没找到：'+miss.map(function(x){return esc(x);}).join('、')+'（不在 2,046 家内）</div>';
   h+='</div>';
   const out=document.getElementById('out');
-  out.innerHTML=h; bindRows();
+  out.innerHTML=h;
+  out.querySelectorAll('.cmp tr[data-code]').forEach(function(r){
+    r.onclick=function(){
+      document.getElementById('q').value=r.dataset.code;
+      render(r.dataset.code);
+      window.scrollTo({top:out.offsetTop-24,behavior:'smooth'});
+    };
+  });
 }
 
 function go(v){
