@@ -7,6 +7,15 @@
 .hd .basis{font-size:12.5px !important;padding:2px 9px !important;line-height:1.7 !important;font-weight:400 !important}
 .peer{margin:10px 0 2px;padding:9px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:13.5px;color:#475569;line-height:1.85}
 .peer b{color:#0f172a}
+.indbar{margin:18px 0 4px;padding:14px 16px;background:#fff;border:1px solid #e5e7eb;border-radius:12px}
+.ind-t{font-size:13px;color:#64748b;margin-bottom:10px}
+.ind-g{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ind-c{padding:9px 10px;background:#f8fafc;border:1px solid #eef2f7;border-radius:8px}
+.ind-c b{display:block;font-size:14px;color:#0f172a;margin-bottom:3px}
+.ind-c i{display:block;font-style:normal;font-size:11.5px;color:#94a3b8;line-height:1.5}
+.ind-c em{display:block;font-style:normal;font-size:12.5px;color:#0369a1;font-weight:600;margin-top:2px}
+.ind-c s{display:block;text-decoration:none;font-size:11px;color:#cbd5e1;margin-top:1px}
+.ind-n{margin-top:10px;font-size:13px;color:#475569;line-height:1.85}
 
 .why{margin-top:6px;display:inline-block;padding:2px 9px;font-size:12px;border:1px solid #dbe2ea;border-radius:999px;color:#475569;background:#fff;cursor:pointer}
 .why:hover{border-color:#0b63c5;color:#0b63c5}
@@ -195,6 +204,14 @@ html,body{max-width:100%;overflow-x:hidden}
 </div>
 <div class="statline">在 535 家可逐年追溯的样本里，喊过机器人、当年却没有任何具体投入的 <b>140 家</b>，有 <b>29.3%</b> 在之后两年真落地；同期完全没提过的 2,418 个公司-年只有 <b>11.0%</b>。41 个兑现样本里 36 个就落在次年财报。</div>
 </div>
+<div class="indbar"><div class="ind-t">换个角度看：这六个行业不是一起动的</div><div class="ind-g">
+<div class="ind-c"><b>汽车</b><i>221 家 · 82 家有信号</i><em>16 家已落地</em><s>落地率 19.5%</s></div>
+<div class="ind-c"><b>计算机通信</b><i>679 家 · 129 家有信号</i><em>12 家已落地</em><s>落地率 9.3%</s></div>
+<div class="ind-c"><b>电气机械</b><i>379 家 · 73 家有信号</i><em>10 家已落地</em><s>落地率 13.7%</s></div>
+<div class="ind-c"><b>专用设备</b><i>420 家 · 113 家有信号</i><em>9 家已落地</em><s>落地率 8.0%</s></div>
+<div class="ind-c"><b>通用设备</b><i>241 家 · 79 家有信号</i><em>7 家已落地</em><s>落地率 8.9%</s></div>
+<div class="ind-c"><b>仪器仪表</b><i>106 家 · 22 家有信号</i><em>4 家已落地</em><s>落地率 18.2%</s></div>
+</div><div class="ind-n">汽车零部件这行喊得最多、也落地得最多：221 家里 82 家提过，16 家年报里已经有子公司或产能。计算机通信家数是它三倍，落地的还不到它。同样是"布局机器人"，行业之间的含金量差很多。</div></div>
 <div class="hero-n"><b>只数词频会把你带到反方向。</b>2,046 家里数“机器人”出现次数，排序是绿的谐波 74、汇川 52、拓普 30、双环 22、三花 13——绿的谐波本来就做谐波减速器，最“像机器人”的恰恰不是刚跨界的那家。所以这里不数词，让模型逐句读：主语是不是本公司、有没有投入动作、有没有越过既有边界。4,688 句双通道判定，一致率 82.8%、κ=0.752，808 句分歧全部可查；<b>判定只用当年及以前的年报，兑现只认之后的年份，中间不偷看</b>——41 个兑现样本里 36 个（87.8%）就在次年财报落地。2,046 家、11,324 份年报共 245 万页，全量解析 2,721 秒（45.4 分钟）。<b>还有一批是“闷声做”的——年报里几乎不出现“机器人”，却已经在量产供货，就是上面第三个入口里的 13 家。</b></div>
 </div>
 <div class="wbar"><div class="wt">我的池子：<b id="wn">0</b> 家<span id="wchg" style="color:#9a6700;font-size:13px"></span></div><button class="wbtn" id="wopen">打开我的池子</button></div>
