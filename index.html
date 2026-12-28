@@ -1595,25 +1595,63 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
   }
 
   // 路由与包装 render
+  function setHomeVisible(show) {
+    const wrap = document.querySelector('.wrap');
+    const nav = document.getElementById('brNav');
+    if (wrap) {
+      Array.from(wrap.children).forEach(function (ch) {
+        if (ch === nav || ch.id === 'brTabPanel') return;
+        if (show) { ch.style.display = ch.getAttribute('data-br-origdisp') || ''; }
+        else { if (ch.getAttribute('data-br-origdisp') == null) ch.setAttribute('data-br-origdisp', ch.style.display || ''); ch.style.display = 'none'; }
+      });
+    }
+    // body 直属的池子条、查询栏、快捷 chips 与公司卡输出区同步显隐
+    const homeSel = ['.wbar', '.bar', '#chips', '#out'];
+    homeSel.forEach(function (sel) {
+      document.querySelectorAll(sel).forEach(function (el) {
+        if (el.closest('#brTabPanel') || el.closest('#brCompanyExtra') || el.closest('#brModal')) return;
+        if (show) { el.style.display = el.getAttribute('data-br-origdisp') || ''; }
+        else { if (el.getAttribute('data-br-origdisp') == null) el.setAttribute('data-br-origdisp', el.style.display || ''); el.style.display = 'none'; }
+      });
+    });
+    const extra = document.getElementById('brCompanyExtra');
+    if (extra) extra.style.display = show ? '' : 'none';
+    const panel = document.getElementById('brTabPanel');
+    if (panel) panel.style.display = show ? 'none' : '';
+  }
+  function fixMainCardQuotes() {
+    const out = document.getElementById('out');
+    const cd = DC()[curCode];
+    if (!out || !cd || !cd.evidence || !window.RX || !RX.evFull) return;
+    out.querySelectorAll('.ev').forEach(function (box) {
+      const m = box.querySelector('.m');
+      const t = box.querySelector('.t');
+      if (!m || !t) return;
+      const ym = m.textContent.match(/(\d{4})\s*年报/);
+      const pm = m.textContent.match(/第\s*(\d+)\s*页/);
+      if (!ym || !pm) return;
+      const yr = +ym[1], pg = +pm[1];
+      const cur = t.textContent.trim().replace(/\s+/g, '');
+      cd.evidence.forEach(function (e, j) {
+        const full = RX.evFull[curCode + '_' + j];
+        if (!full || +e.year !== yr || +e.page !== pg) return;
+        const fc = full.replace(/\s+/g, '');
+        const head = fc.slice(0, 10);
+        if (cur.length < 8 || fc.indexOf(cur.slice(0, 12)) >= 0 || cur.indexOf(head) >= 0 || fc.indexOf(cur.slice(0, 6)) >= 0) {
+          if (fc.length > cur.length + 4 && t.textContent.trim() !== full) t.textContent = full;
+        }
+      });
+    });
+  }
   BR.switchTab = function (tab) {
     curTab = tab;
     document.querySelectorAll('#brTabs .nb-tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
-    const wrap = document.querySelector('.wrap');
-    const nav = document.getElementById('brNav');
-    const panel = document.getElementById('brTabPanel');
-    const extra = document.getElementById('brCompanyExtra');
-    if (!wrap || !panel) return;
-    Array.from(wrap.children).forEach(function (ch) {
-      if (ch === nav || ch === panel || ch === extra) return;
-      if (tab === 'card') { ch.style.display = ch.getAttribute('data-br-origdisp') || ''; }
-      else { if (ch.getAttribute('data-br-origdisp') == null) ch.setAttribute('data-br-origdisp', ch.style.display || ''); ch.style.display = 'none'; }
-    });
+    setHomeVisible(tab === 'card');
     if (tab === 'card') {
-      panel.style.display = 'none'; extra.style.display = '';
       if (document.getElementById('out') && !document.getElementById('out').innerHTML.trim() && typeof window.render === 'function') window.render(curCode);
+      fixMainCardQuotes();
       renderCompanyExtras(curCode);
     } else {
-      extra.style.display = 'none'; panel.style.display = '';
       BR.refreshTab();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1647,7 +1685,7 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
     if (typeof origRender === 'function') {
       window.render = function (code) {
         const r = origRender.apply(this, arguments);
-        if (code && DC()[String(code)]) { curCode = String(code); if (curTab !== 'card') { curTab = 'card'; document.querySelectorAll('#brTabs .nb-tab').forEach(b => b.classList.toggle('on', b.getAttribute('data-tab') === 'card')); const wrap = document.querySelector('.wrap'); Array.from(wrap.children).forEach(ch => { if (!ch.id || (ch.id !== 'brTabPanel' && ch.id !== 'brCompanyExtra' && ch.id !== 'brNav')) ch.style.display = ch.getAttribute('data-br-origdisp') || ''; }); document.getElementById('brTabPanel').style.display = 'none'; document.getElementById('brCompanyExtra').style.display = ''; } renderCompanyExtras(curCode); }
+        if (code && DC()[String(code)]) { curCode = String(code); if (curTab !== 'card') { curTab = 'card'; document.querySelectorAll('#brTabs .nb-tab').forEach(b => b.classList.toggle('on', b.getAttribute('data-tab') === 'card')); setHomeVisible(true); } fixMainCardQuotes(); renderCompanyExtras(curCode); } else { setTimeout(fixMainCardQuotes, 50); }
         return r;
       };
     }
@@ -1672,6 +1710,8 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
     // 初次渲染联动模块
     const lastC = (() => { try { return typeof LASTCODE !== 'undefined' ? LASTCODE : ''; } catch (e) { return window.LASTCODE || ''; } })();
     curCode = (lastC && DC()[lastC]) ? lastC : '601689';
+    fixMainCardQuotes();
+    setTimeout(fixMainCardQuotes, 200);
     renderCompanyExtras(curCode);
   }
 
