@@ -1,0 +1,10 @@
+{"ts": "2026-12-28T17:36:33.460780", "method": "GET", "path": "/api/card?code=601689", "ua": "Python-urllib/3.12", "ms": 121, "ok": true}
+{"ts": "2026-12-28T17:36:33.484661", "method": "GET", "path": "/api/financials?code=601689", "ua": "Python-urllib/3.12", "ms": 0, "ok": true}
+{"ts": "2026-12-28T17:36:33.494641", "method": "GET", "path": "/api/card?code=002050", "ua": "Python-urllib/3.12", "ms": 0, "ok": true}
+{"ts": "2026-12-28T17:36:33.515806", "method": "GET", "path": "/api/financials?code=002050", "ua": "Python-urllib/3.12", "ms": 0, "ok": true}
+{"ts": "2026-12-28T17:36:33.526453", "method": "GET", "path": "/api/card?code=300470", "ua": "Python-urllib/3.12", "ms": 0, "ok": true}
+{"ts": "2026-12-28T17:36:33.546523", "method": "GET", "path": "/api/financials?code=300470", "ua": "Python-urllib/3.12", "ms": 0, "ok": true}
+{"ts": "2026-12-28T17:36:33.556535", "method": "GET", "path": "/api/catalysts?code=601689&limit=6", "ua": "Python-urllib/3.12", "ms": 0, "ok": true}
+{"ts": "2026-12-28T17:36:33.581465", "method": "POST", "path": "/api/tool", "tool": "radar_screen", "args": {"query": "2022年首提且已有分部收入"}, "ua": "Python-urllib/3.12"}
+{"ts": "2026-12-28T17:38:24.122290", "method": "POST", "path": "/api/tool", "tool": "radar_export_workpaper", "args": {"code": "601689", "codes": ["601689", "002050", "300470"], "reviewer": "商汤小浣熊", "out_path": "D:\\桌面\\Datawhale\\边界雷达\\小浣熊实测输出\\小浣熊研究底稿.xlsx"}, "ua": "Python-urllib/3.12"}
+{"ts": "2026-12-28T17:39:10.589532", "method": "GET", "path": "/api/card?code=601689", "ua": "Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.26300; zh-CN) PowerShell/7.6.4", "ms": 228, "ok": true}
