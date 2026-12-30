@@ -1807,7 +1807,7 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
   };
   BR.renderSolidTab = function () {
     const TH = (window.RX || {}).themes || {};
-    const ids = ['solid', 'aicloud', 'lowalt'].filter(function (i) { return !!TH[i]; });
+    const ids = Object.keys(TH).filter(function (i) { return !!(TH[i] && (TH[i].companies || []).length); });
     if (!ids.length) ids.push('solid');
     if (ids.indexOf(curTheme) < 0) curTheme = ids[0];
     const cur = TH[curTheme] || (window.RX || {}).ss || { companies: [] };
@@ -1833,7 +1833,7 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
     const swBtns = ids.map(function (i) {
       const t = TH[i] || {}, mm = THEME_META[i] || {};
       return '<button class="br-btn sm ' + (i === curTheme ? 'pri' : '') + '" style="margin-right:6px" onclick="BR.switchTheme(\'' + i + '\')">' + ev(mm.short || t.short || i) + '</button>';
-    }).join('');
+    }).join('') + '<button class="br-btn sm" style="margin-left:2px;border-style:dashed" onclick="BR.openForge()">＋ 自建主题包</button> <button class="br-btn sm" onclick="BR3.exportThemeCompare()">⬇ 跨主题对比表</button>';
     const dist = cur.dist || {};
     const distChips = [['ENTRY', M.entry, 'blue'], ['SOFT_DENSE', '持续投入推进', 'green'], ['SOFT_EARLY', '早期表态', 'purple'], ['NONE', '未检出', 'gray']]
       .filter(function (d) { return dist[d[0]] != null; })
@@ -1848,7 +1848,8 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
       '<div style="margin-top:10px">' + distChips + '</div></div>' +
       '<div class="br-sec"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div><div class="br-sec-t">' + cur.nCompanies + ' 家' + ev(M.short) + '信号清单（点按钮展开原句核对页码）</div><div class="br-sec-desc">柱子是当年命中该主题的句子数（2021–2025）。展开后可逐句看原句与页码，并直接跳巨潮官方 PDF 对应页核验。</div></div><div>' +
       [['', '全部'], ['ENTRY', '已动真格'], ['SOFT_DENSE', '持续投入'], ['SOFT_EARLY', '早期表态'], ['NONE', '未检出']].map(function (p) { return '<button class="br-btn sm ' + (ssFilter === p[0] ? 'pri' : '') + '" style="margin-left:4px" onclick="BR.filterSolid(\'' + p[0] + '\')">' + p[1] + '</button>'; }).join('') + '</div></div>' +
-      '<div class="br-grid2" style="margin-top:12px">' + cardsHtml + '</div></div>';
+      '<div class="br-grid2" style="margin-top:12px">' + cardsHtml + '</div></div>' +
+      '<div id="brThemeExtra"></div>';
   };
 
   // ---------------- 效果验证 Tab（G06 + G10） ----------------
@@ -2172,6 +2173,329 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+</script>
+<script>
+/* BoundaryRadar V2.1 Workbench Part 3: 主题包工厂 + 跨主题公司档案 + 跨主题导出 (IIFE) */
+(function () {
+  window.BR3 = window.BR3 || {};
+  const RX = window.RX || {};
+  const ONLINE = 'https://guyuezheng33-ai.github.io/boundary-radar/';
+  function H() { return window.BR._h; }
+  function ev(s) { return H().esc(s); }
+
+  // ============ 1. 判定函数：与 engine/topic_engine.py 逐行同源移植 ============
+  const RE_NOISE = /(目录|定义与释义|释义|个人履历|出生年月|学历|证券代码|股票简称|报告期|单位：|适用\s*[□√])/;
+  const RE_TREND = /(市场规模|渗透率|行业容量|行业规模|未来有望|行业预计|根据.*预测|市场空间)/;
+  const RE_ANON = /(参股公司|联营企业|合营企业|参股比例|参股.*股权|持股\d)/;
+  const RE_EXIT = /(终止.*(?:项目|投资|研发)|退出.*(?:项目|业务)|暂停.*(?:项目|产线)|放弃.*(?:投资|项目)|注销.*子公司)/;
+
+  function classifyT(raw, cfg) {
+    const t = String(raw || '').replace(/\s+/g, '');
+    if (t.length < 10) return { lbl: 'L6_NOISE', why: '残句过短' };
+    if (RE_NOISE.test(t) && !/(投资|建设|投产|量产|子公司|设立)/.test(t)) return { lbl: 'L6_NOISE', why: '目录/释义/格式残句' };
+    let anyNoun = false;
+    for (const n of (cfg.target_nouns || [])) { if (t.indexOf(n) >= 0) { anyNoun = true; break; } }
+    if (!anyNoun) return { lbl: 'L0_NONE', why: '未命中目标主题词' };
+    if (RE_EXIT.test(t)) return { lbl: 'L3_EXIT', why: '出现终止/退出/暂停相关表述' };
+    const hasHard = (cfg.hard_kw || []).some(function (k) { return t.indexOf(k) >= 0; });
+    const hasSoft = (cfg.soft_kw || []).some(function (k) { return t.indexOf(k) >= 0; });
+    if (RE_ANON.test(t) && !/(控股|并表|全资)/.test(t)) return { lbl: 'L4_OTHER', why: '参股/非并表口径，未直接并表投入' };
+    const companyVoice = /(公司已|公司正|公司自|公司加|我们已|拟投资|投资建设|建成|完成)/.test(t);
+    if (RE_TREND.test(t) && !(companyVoice || (hasHard && t.indexOf('中试') >= 0))) return { lbl: 'L5_TREND', why: '行业背景/市场空间表述为主' };
+    if (hasHard) return { lbl: 'L1_HARD', why: '出现产线/投资/量产/装车/协议等实质动作' };
+    if (hasSoft) return { lbl: 'L1_SOFT', why: '出现本公司布局/研发/送样/验证等表态动作' };
+    return { lbl: 'L5_TREND', why: '提及主题但无明确本公司动作词' };
+  }
+  BR3.classifyT = classifyT;
+
+  const DEFAULT_HARD = ['投产', '量产', '产线', '基地', '中标', '订单', '交付', '亿元', '万元', '投资', '设立', '子公司', '扩产', '签约', '合作协议', '定点', '亿元', '募投', '收购', '并购', '出资'];
+  const DEFAULT_SOFT = ['布局', '研发', '规划', '预研', '验证', '送样', '样品', '储备', '推进', '探索', '关注', '跟踪', '技术储备', '论证'];
+
+  BR3.FORGE = { themeId: 'forge', done: false };
+
+  // ============ 2. 弹窗 ============
+  BR.openForge = function () {
+    const m = document.getElementById('brModalMask'), box = document.getElementById('brModal');
+    box.style.maxWidth = '980px';
+    m.style.display = 'flex';
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:20px;font-weight:800;color:#0b2a52">主题包工厂：换一个你关心的赛道，10 分钟建一个主题包</div><button class="br-btn" onclick="BR.closeModal()">关闭 ×</button></div>' +
+      '<div class="br-sec" style="margin-top:0"><div class="br-sec-t">① 定义赛道词包（目标词必填，动作词可留空用默认词表）</div>' +
+      '<div class="br-sec-desc">判定逻辑与引擎完全同一套（主语是否本公司 → 有无投入动作 → 分软硬强度 → 页码级原句）。你只换词，不换判据。</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">' +
+      '<div><div style="font-size:12.5px;color:#456;margin-bottom:4px">主题名称</div><input id="fName" class="br-input" style="width:100%" placeholder="例如：人形机器人减速器 / 储能逆变器 / 半导体设备" value="人形机器人减速器"></div>' +
+      '<div><div style="font-size:12.5px;color:#456;margin-bottom:4px">目标主题词（逗号或顿号分隔，命中任意一个才算）</div><input id="fNouns" class="br-input" style="width:100%" placeholder="减速器,谐波减速器,RV减速器,行星滚柱丝杠" value="减速器,减速机,谐波减速器,RV减速器"></div>' +
+      '<div><div style="font-size:12.5px;color:#456;margin-bottom:4px">硬动作词（留空用默认：投产/量产/产线/订单/中标/亿元…）</div><input id="fHard" class="br-input" style="width:100%" placeholder="留空 = 默认通用硬动作词表"></div>' +
+      '<div><div style="font-size:12.5px;color:#456;margin-bottom:4px">软表态词（留空用默认：布局/研发/送样/验证…）</div><input id="fSoft" class="br-input" style="width:100%" placeholder="留空 = 默认通用软表态词表"></div></div></div>' +
+      '<div class="br-sec"><div class="br-sec-t">② 选年报 PDF（可多选，文件名带年份如 601689_2024_body.pdf 会自动识别公司与年份）</div>' +
+      '<div class="br-sec-desc">全部在你的浏览器里本地解析，文件不会上传任何服务器。建议一次 4–12 份，每份 200–400 页年报约 6–15 秒。</div>' +
+      '<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center"><input type="file" id="fFiles" accept="application/pdf" multiple style="font-size:13px">' +
+      '<span style="font-size:12.5px;color:#456">默认年份（文件名没写年份时使用）：</span><input id="fYear" class="br-input" style="width:90px" value="2024"></div>' +
+      '<div id="fProg" class="br-note" style="margin-top:8px">选择文件后点下面的「开始建包」。</div>' +
+      '<div style="margin-top:10px"><button class="br-btn pri" onclick="BR3.runForge()">开始建包（本地跑，不上传）</button> <button class="br-btn sm" onclick="BR3.resetForge()">清空并回到预置主题</button></div>' +
+      '<div id="fOut" style="margin-top:12px"></div></div>';
+  };
+
+  function splitList(s) {
+    return String(s || '').split(/[,，、;；\s]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
+  // ============ 3. 跑包 ============
+  BR3.runForge = async function () {
+    const inp = document.getElementById('fFiles');
+    const files = inp && inp.files ? Array.from(inp.files) : [];
+    const prog = document.getElementById('fProg'), out = document.getElementById('fOut');
+    if (!files.length) { prog.innerText = '请先选择至少一份年报 PDF。'; return; }
+    const nouns = splitList(document.getElementById('fNouns').value);
+    if (!nouns.length) { prog.innerText = '目标主题词至少要填一个。'; return; }
+    const hard = splitList(document.getElementById('fHard').value);
+    const soft = splitList(document.getElementById('fSoft').value);
+    const cfg = { target_nouns: nouns, hard_kw: hard.length ? hard : DEFAULT_HARD, soft_kw: soft.length ? soft : DEFAULT_SOFT };
+    const defYear = parseInt(document.getElementById('fYear').value, 10) || 2024;
+    const themeName = (document.getElementById('fName').value || '').trim() || '自建主题';
+    try {
+      await H().ensurePdfJs();
+    } catch (e) { prog.innerText = 'PDF.js 加载失败：' + e.message; return; }
+
+    const t0 = performance.now();
+    const byCompany = {};  // code -> {name, years:{y:{n_hit,n_hard,hits[]}}}
+    let parsedPages = 0, parsedFiles = 0;
+    for (let fi = 0; fi < files.length; fi++) {
+      const f = files[fi];
+      const mYr = (f.name.match(/(20\d{2})/) || [])[1];
+      const year = mYr ? parseInt(mYr, 10) : defYear;
+      const mCode = (f.name.match(/(\d{6})/) || [])[1];
+      const code = mCode || ('F' + (fi + 1));
+      const name = (mCode ? code : f.name.replace(/\.pdf$/i, '')).slice(0, 24);
+      prog.innerText = '正在解析第 ' + (fi + 1) + '/' + files.length + ' 份：' + f.name + '（' + year + ' 年报）…';
+      await new Promise(function (r) { setTimeout(r, 0); });
+      try {
+        const buf = await f.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        const nPages = Math.min(pdf.numPages, 420);
+        const hits = [];
+        for (let p = 1; p <= nPages; p++) {
+          if (p % 12 === 0 || p === nPages) {
+            prog.innerText = '正在解析 ' + f.name + '：第 ' + p + ' / ' + nPages + ' 页…';
+            await new Promise(function (r) { setTimeout(r, 0); });
+          }
+          const page = await pdf.getPage(p);
+          const tc = await page.getTextContent();
+          let txt = '', lastY = null;
+          tc.items.forEach(function (it) {
+            const y = it.transform && it.transform[5];
+            if (lastY !== null && y != null && Math.abs(y - lastY) > 4) txt += '\n';
+            txt += (it.str || '');
+            lastY = y;
+          });
+          let hasNoun = false;
+          for (const n of cfg.target_nouns) { if (txt.indexOf(n) >= 0) { hasNoun = true; break; } }
+          if (!hasNoun) { parsedPages++; continue; }
+          const flat = txt.replace(/\s+/g, ' ');
+          flat.split(/[。；;！!？\n]/).forEach(function (s) {
+            const tt = s.trim();
+            if (!tt || tt.length < 14 || tt.length > 260) return;
+            const r = classifyT(tt, cfg);
+            if (r.lbl.indexOf('L1_') === 0) hits.push({ year: year, page: p, text: tt, label: r.lbl, reason: r.why });
+          });
+          parsedPages++;
+        }
+        let cmp = byCompany[code];
+        if (!cmp) { cmp = byCompany[code] = { code: code, name: name, years: {} }; }
+        const ys = cmp.years[year] || (cmp.years[year] = { n_hit: 0, n_hard: 0, hits: [] });
+        ys.hits = ys.hits.concat(hits);
+        parsedFiles++;
+      } catch (err) {
+        prog.innerText = '「' + f.name + '」解析失败：' + (err && err.message ? err.message : err) + '（跳过，继续下一份）';
+        await new Promise(function (r) { setTimeout(r, 600); });
+      }
+    }
+
+    // 每个公司-年：去重（按句前 40 字，硬句优先）
+    const companies = [];
+    Object.keys(byCompany).forEach(function (code) {
+      const cmp = byCompany[code];
+      const yrsOut = [];
+      Object.keys(cmp.years).forEach(function (y) {
+        const ys = cmp.years[y];
+        const seen = new Set(), dedup = [];
+        ys.hits.sort(function (a, b) { return (a.label === 'L1_HARD' ? 0 : 1) - (b.label === 'L1_HARD' ? 0 : 1); });
+        ys.hits.forEach(function (h) { const k = h.text.slice(0, 40); if (!seen.has(k)) { seen.add(k); dedup.push(h); } });
+        const hardN = dedup.filter(function (h) { return h.label === 'L1_HARD'; }).length;
+        if (dedup.length > 0) yrsOut.push({ year: parseInt(y, 10), n_hit: dedup.length, n_hard: hardN, evidence: dedup.slice(0, 4) });
+      });
+      yrsOut.sort(function (a, b) { return a.year - b.year; });
+      const allEvs = [];
+      yrsOut.forEach(function (r) { r.evidence.forEach(function (h) { allEvs.push(h); }); });
+      allEvs.sort(function (a, b) { return (a.year - b.year) || ((a.label === 'L1_HARD' ? 0 : 1) - (b.label === 'L1_HARD' ? 0 : 1)); });
+      const t0y = yrsOut.length ? yrsOut[0].year : null;
+      const hardYears = Array.from(new Set(allEvs.filter(function (h) { return h.label === 'L1_HARD'; }).map(function (h) { return h.year; }))).sort();
+      const th = hardYears.length ? hardYears[0] : null;
+      const totalL1 = yrsOut.reduce(function (a, r) { return a + r.n_hit; }, 0);
+      const totalHard = yrsOut.reduce(function (a, r) { return a + r.n_hard; }, 0);
+      let state, slabel;
+      if (totalHard >= 6 && t0y && yrsOut.length >= 2) { state = 'ENTRY'; slabel = '已动真格（订单/产线/投资已现）'; }
+      else if (totalL1 >= 5) { state = 'SOFT_DENSE'; slabel = '持续投入推进'; }
+      else if (totalL1 > 0) { state = 'SOFT_EARLY'; slabel = '早期表态'; }
+      else { state = 'NONE'; slabel = '未检出主题信号'; }
+      const rep = []; const seenY = {};
+      allEvs.sort(function (a, b) { return ((a.label === 'L1_HARD' ? 0 : 1) - (b.label === 'L1_HARD' ? 0 : 1)) || (a.year - b.year); });
+      allEvs.forEach(function (h) {
+        if ((seenY[h.year] || 0) >= 2) return;
+        rep.push(h); seenY[h.year] = (seenY[h.year] || 0) + 1;
+      });
+      rep.length = Math.min(rep.length, 6);
+      rep.sort(function (a, b) { return a.year - b.year; });
+      companies.push({
+        code: code, name: cmp.name, state: state, stateLabel: slabel,
+        t0: t0y, t0_hard: th, gap: (th && t0y) ? (th - t0y) : null,
+        n_hit: totalL1, n_hard: totalHard,
+        series_2021_2025: [2021, 2022, 2023, 2024, 2025].map(function (y) { const r = yrsOut.find(function (z) { return z.year === y; }); return r ? r.n_hit : 0; }),
+        evidence: rep.map(function (h) { return { year: h.year, page: h.page, text: h.text, label: h.label, reason: h.reason, url: '' }; }),
+        year_stats: yrsOut.map(function (r) { return { year: r.year, n: r.n_hit, hard: r.n_hard }; })
+      });
+    });
+    companies.sort(function (a, b) { return (b.n_hard - a.n_hard) || (b.n_hit - a.n_hit) || (a.code < b.code ? -1 : 1); });
+    const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
+    const dist = {};
+    companies.forEach(function (c) { dist[c.state] = (dist[c.state] || 0) + 1; });
+    const solidSha = ((RX.themes || {}).solid || {}).engineSha || '';
+    RX.themes = RX.themes || {};
+    RX.themes.forge = {
+      id: 'forge', name: themeName, short: themeName.slice(0, 8) + (themeName.length > 8 ? '…' : ''),
+      targetNouns: cfg.target_nouns,
+      engineModule: 'engine/topic_engine.py::classify_topic_sentence ↔ 浏览器端同源移植（逐项一致性由 verify/forge_align.py 断言）',
+      engineSha: solidSha, generatedAt: new Date().toISOString(), elapsedS: parseFloat(elapsed),
+      nCompanies: companies.length,
+      nSignal: companies.filter(function (c) { return c.state !== 'NONE'; }).length,
+      nEntry: companies.filter(function (c) { return c.state === 'ENTRY'; }).length,
+      dist: dist, companies: companies, isForge: true
+    };
+    BR3.FORGE = { themeId: 'forge', done: true, companies: companies, files: files.length, pages: parsedPages, elapsed: elapsed, cfg: cfg, name: themeName };
+    prog.innerText = '建包完成 ✓ 共 ' + companies.length + ' 家公司、读取 ' + parsedPages + ' 页、用时 ' + elapsed + ' 秒（硬句优先合并，判定口径与引擎一致）';
+    out.innerHTML = '<div class="br-card" style="border-color:#9ed6c8;background:#f2fbf8"><div style="font-weight:800;font-size:16px;color:#0b2a52">新主题包已生成：「' + ev(themeName) + '」</div>' +
+      '<div style="font-size:13px;color:#0d8578;font-weight:700;margin:6px 0">' + companies.length + ' 家公司 · ' + (RX.themes.forge.nSignal) + ' 家检出 · ' + (RX.themes.forge.nEntry) + ' 家已动真格 · 用时 ' + elapsed + ' 秒 · 全程本地</div>' +
+      '<div style="font-size:12.5px;color:#456">目标词：<span class="br-mono">' + ev(cfg.target_nouns.join('、')) + '</span></div>' +
+      '<div style="margin-top:8px"><button class="br-btn pri sm" onclick="BR.closeModal();BR.switchTab(\'solid\');BR.switchTheme(\'forge\')">在工作台里打开这个主题包 →</button></div></div>' +
+      '<table class="br-table" style="margin-top:10px"><thead><tr><th>公司</th><th>状态</th><th>首提</th><th>首个硬动作</th><th>检出句</th><th>硬句</th></tr></thead><tbody>' +
+      companies.slice(0, 40).map(function (c) {
+        return '<tr><td><b>' + ev(c.name) + '</b> <span class="br-mono">' + c.code + '</span></td><td>' + ev(c.stateLabel) + '</td><td>' + (c.t0 || '—') + '</td><td>' + (c.t0_hard || '—') + '</td><td>' + c.n_hit + '</td><td>' + c.n_hard + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  };
+
+  BR3.resetForge = function () {
+    if (window.RX && window.RX.themes) delete window.RX.themes.forge;
+    BR3.FORGE = { themeId: 'forge', done: false };
+    window.BR.switchTab('solid');
+    window.BR.switchTheme('solid');
+  };
+
+  // ============ 4. 跨主题公司档案 ============
+  function themeIds() {
+    const TH = (window.RX || {}).themes || {};
+    return Object.keys(TH).filter(function (k) { return TH[k] && (TH[k].companies || []).length; });
+  }
+  BR3.buildMatrix = function () {
+    const TH = (window.RX || {}).themes || {};
+    const ids = themeIds();
+    const map = {};
+    ids.forEach(function (id) {
+      (TH[id].companies || []).forEach(function (c) {
+        const m = map[c.code] || (map[c.code] = { code: c.code, name: c.name, per: {} });
+        m.per[id] = { state: c.state, n_hit: c.n_hit, n_hard: c.n_hard, t0: c.t0, t0_hard: c.t0_hard };
+        if (!m.name || m.name === m.code) m.name = c.name;
+      });
+    });
+    return { ids: ids, rows: Object.keys(map).map(function (k) { return map[k]; }) };
+  };
+  BR3.searchCrossTheme = function (q) {
+    const box = document.getElementById('brCrossThemeRes'); if (!box) return;
+    const M = BR3.buildMatrix();
+    const key = String(q || '').trim().toLowerCase();
+    let rows = M.rows;
+    if (key) rows = rows.filter(function (r) { return r.code.indexOf(key) >= 0 || String(r.name).toLowerCase().indexOf(key) >= 0; });
+    const matched = rows.length;
+    rows = rows.slice(0, 40);
+    if (!rows.length) { box.innerHTML = '<div class="br-note">这个代码不在当前主题包样本里。想看任意公司的年报，请用「全市场检索 + 上传 PDF 现场判定」。</div>'; return; }
+    const sColor = { ENTRY: 'blue', SOFT_DENSE: 'green', SOFT_EARLY: 'purple', NONE: 'gray' };
+    const total = Math.min(matched, 40);
+    box.innerHTML = '<div class="br-note" style="margin-bottom:6px">' + (key ? ('匹配到 ' + matched + ' 家，显示前 ' + total + ' 家：') : ('共 ' + M.rows.length + ' 家去重公司，按硬句数排序显示前 ' + total + ' 家；找特定公司直接用上面的搜索框。')) + '</div>' +
+      '<table class="br-table"><thead><tr><th>公司</th>' + M.ids.map(function (i) { return '<th>' + ev(((window.RX.themes[i] || {}).short) || i) + '</th>'; }).join('') + '<th>跨主题结论</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        const cells = M.ids.map(function (i) {
+          const p = r.per[i];
+          if (!p) return '<td><span class="br-pill gray">未在样本</span></td>';
+          return '<td><span class="br-pill ' + (sColor[p.state] || 'gray') + '">' + (p.state === 'ENTRY' ? '已动真格' : p.state === 'SOFT_DENSE' ? '持续投入' : p.state === 'SOFT_EARLY' ? '早期表态' : '未检出') + ' ' + p.n_hit + '/' + p.n_hard + '</span></td>';
+        }).join('');
+        const entries = M.ids.filter(function (i) { return r.per[i] && r.per[i].state === 'ENTRY'; });
+        const concl = entries.length >= 2 ? ('两条赛道都动了真格：' + entries.map(function (i) { return (window.RX.themes[i] || {}).short || i; }).join(' / ')) : (entries.length === 1 ? ('只在' + ((window.RX.themes[entries[0]] || {}).short || entries[0]) + '动真格') : '未见硬动作，多为表态');
+        return '<tr><td><b>' + ev(r.name) + '</b> <span class="br-mono">' + r.code + '</span></td>' + cells + '<td style="font-size:12.5px">' + ev(concl) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  };
+  BR3.renderThemeExtra = function () {
+    const box = document.getElementById('brThemeExtra'); if (!box) return;
+    const M = BR3.buildMatrix();
+    const ids = M.ids;
+    function score(r) { return ids.filter(function (i) { return r.per[i] && r.per[i].state !== 'NONE'; }).length; }
+    const multi = M.rows.filter(function (r) { return ids.filter(function (i) { return r.per[i] && r.per[i].state === 'ENTRY'; }).length >= 2; });
+    const multiSig = M.rows.filter(function (r) { return score(r) >= 2; }).sort(function (a, b) { return score(b) - score(a) || (b.per[ids[0]] ? 0 : 0); });
+    box.innerHTML = '<div class="br-sec" style="background:linear-gradient(120deg,#f4f9ff,#f3fbf7);border-color:#c9e6ff">' +
+      '<div class="br-sec-t">跨主题公司档案：同一家公司在几条赛道上真动了？</div>' +
+      '<div class="br-sec-desc">把 ' + ids.length + ' 个主题包的判定结果按公司合并成一张矩阵表：每格是「状态 检出句数/硬句数」。一把就能看出——谁在多条赛道同时真投入，谁只是某一条赛道的单点玩家，谁在别处只是喊口号。</div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><input id="brCrossThemeQ" class="br-input" style="flex:1;min-width:220px" placeholder="输入代码或名称查它跨几条赛道（如 601689 / 汇川）" oninput="BR3.searchCrossTheme(this.value)">' +
+      '<button class="br-btn pri sm" onclick="BR3.exportThemeCompare()">⬇ 导出跨主题对比表（Excel）</button></div>' +
+      '<div class="br-note" style="margin-top:8px">当前 ' + ids.length + ' 个主题包合并后共 <b>' + M.rows.length + '</b> 家去重公司，导出表含「主题汇总 + 公司×赛道矩阵 + 原句逐条」三张工作表。' +
+      '在两条及以上赛道同时已动真格的有 <b>' + multi.length + '</b> 家' + (multi.length ? ('：' + multi.slice(0, 6).map(function (r) { return ev(r.name); }).join('、')) : '') +
+      '；在两条及以上赛道都有检出（含表态）的有 <b>' + multiSig.length + '</b> 家' + (multiSig.length ? ('：' + multiSig.slice(0, 6).map(function (r) { return ev(r.name); }).join('、')) : '') + '。</div>' +
+      '<div id="brCrossThemeRes" style="margin-top:10px"></div></div>';
+    BR3.searchCrossTheme('');
+  };
+
+  // ============ 5. 跨主题对比导出 ============
+  BR3.exportThemeCompare = function () {
+    H().ensureXLSX().then(function (X) {
+      const TH = (window.RX || {}).themes || {};
+      const ids = themeIds();
+      const M = BR3.buildMatrix();
+      const summary = ids.map(function (i) {
+        const t = TH[i] || {};
+        return { '主题': t.name || i, '主题词包': (t.targetNouns || []).join('、'), '样本公司数': t.nCompanies, '检出信号数': t.nSignal, '已动真格数': t.nEntry, '耗时(秒)': t.elapsedS, '判定模块SHA256': t.engineSha, '生成时间': t.generatedAt };
+      });
+      const matrix = M.rows.map(function (r) {
+        const row = { '代码': r.code, '公司': r.name };
+        ids.forEach(function (i) {
+          const p = r.per[i];
+          row[((TH[i] || {}).short || i) + '·状态'] = p ? (p.state === 'ENTRY' ? '已动真格' : p.state === 'SOFT_DENSE' ? '持续投入' : p.state === 'SOFT_EARLY' ? '早期表态' : '未检出') : '未在样本';
+          row[((TH[i] || {}).short || i) + '·检出/硬句'] = p ? (p.n_hit + '/' + p.n_hard) : '—';
+        });
+        row['硬动作赛道数'] = ids.filter(function (i) { return r.per[i] && r.per[i].state === 'ENTRY'; }).length;
+        return row;
+      });
+      const evRows = [];
+      ids.forEach(function (i) {
+        ((TH[i] || {}).companies || []).forEach(function (c) {
+          (c.evidence || []).forEach(function (e) {
+            evRows.push({ '主题': (TH[i] || {}).short || i, '代码': c.code, '公司': c.name, '年份': e.year, '页码': e.page, '强度': e.label === 'L1_HARD' ? '硬动作' : '软表态', '年报原句': e.text, '判定理由': e.reason || '' });
+          });
+        });
+      });
+      const wb = X.utils.book_new();
+      X.utils.book_append_sheet(wb, X.utils.json_to_sheet(summary), '主题汇总');
+      X.utils.book_append_sheet(wb, X.utils.json_to_sheet(matrix), '公司×赛道矩阵');
+      X.utils.book_append_sheet(wb, X.utils.json_to_sheet(evRows), '原句逐条');
+      X.writeFile(wb, '边界雷达-跨主题对比-' + ids.length + '个主题-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    }).catch(function (e) { alert(e.message); });
+  };
+
+  // 页面渲染后补一块跨主题档案
+  const _origRender = window.BR.renderSolidTab;
+  window.BR.renderSolidTab = function () {
+    _origRender.apply(null, arguments);
+    try { BR3.renderThemeExtra(); } catch (e) { console.warn('extra err', e); }
+  };
+  window.BR.renderThemeTab = window.BR.renderSolidTab;
 })();
 
 </script>
