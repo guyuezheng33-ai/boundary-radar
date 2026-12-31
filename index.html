@@ -294,7 +294,7 @@ body.br-subtab #brTabPanel{padding-top:6px}
       <div class="nb-logo">界</div>
       <div>
         <div class="nb-title">边界雷达 BoundaryRadar <span class="nb-ver" id="brVerBadge">V2.2.1</span></div>
-        <div class="nb-sub">判断跨界机器人是喊口号还是真砸钱：看动作、看钱、看收入，分析师复核后才定稿</div>
+        <div class="nb-sub">大模型逐句读年报判「真砸钱还是喊口号」：读主语、读动作、读钱和收入，分析师复核后定稿</div>
       </div>
     </div>
     <div class="nb-actions">
@@ -317,7 +317,7 @@ body.br-subtab #brTabPanel{padding-top:6px}
 </div>
 
 <h1>边界雷达 · 一家公司有没有真做机器人</h1>
-<div class="lead">年报里说要布局机器人的公司很多，真投钱建线的很少。输入一个股票代码，三秒给一张卡：<b>是已经落地还是只说了没做、哪一年第一次提、原话在第几页、后面有没有真的量产和接单。</b></div>
+<div class="lead">年报里说要布局机器人的公司很多，真投钱建线的很少。这个「真 / 假」由大模型逐句读年报判出来，输入一个股票代码，三秒给一张卡：<b>是已经落地还是只说了没做、哪一年第一次提、原话在第几页、后面有没有真的量产和接单。</b></div>
 <div class="sub">六大制造行业 <b id="nu"></b> 家全部有判定结果，其中 <b id="nj"></b> 家逐句可回原文；数据随文件离线，不联网、不下年报。</div>
 <div class="sub" style="margin-top:10px">这些公司七年的年报里，提到机器人的句子一共 66,745 句，散在 <b>27,758 页</b>上。按一页 30 秒的极快速度翻一遍，是 <b>231 小时</b>；这边全量跑完 2,046 家 11,324 份年报，<b>45.4 分钟</b>。</div>
 <div class="hero">
@@ -1374,14 +1374,45 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
       rows + (recentLog ? '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #d7e5fa"><div style="font-size:12px;font-weight:700;color:#365;">最近复核操作流水（留痕可审计）</div>' + recentLog + '</div>' : '') + '</div>';
   }
   function wrapBox(inner) { return '<div style="margin-top:6px">' + inner + '</div>'; }
+  // 首屏「这一条是谁判的」条：把模型放到第一主语（消融数字来自 BR_ABL，不手填）
+  function renderWhoDecides() {
+    const wrap = document.querySelector('.wrap');
+    const anchor = (wrap && wrap.querySelector('h1')) || null;
+    const out = anchor ? anchor.parentElement : document.getElementById('out');
+    if (!out || document.getElementById('brWhoDecides')) return;
+    const A = window.BR_ABL || { rows: [] };
+    const rb = (A.rows || []).filter(function (r) { return r.name.indexOf('词表') >= 0; })[0] || {};
+    const mb = (A.rows || []).filter(function (r) { return r.name.indexOf('采用') >= 0; })[0] || {};
+    const f = function (v, d) { return v == null ? d : (Number(v) * 100).toFixed(2) + '%'; };
+    const d = document.createElement('div');
+    d.id = 'brWhoDecides';
+    d.className = 'br-sec';
+    d.style.cssText = 'padding:11px 16px;background:linear-gradient(90deg,#eef6ff,#f2fbf8);border-color:#cfe3ff;margin:0 0 12px';
+    d.innerHTML = '<div style="font-size:13px;line-height:1.75;color:#12385f">' +
+      '<b style="font-size:14px">这张卡上的「已落地 / 只喊口号」，是大模型逐句读完年报写出来的。</b> 小浣熊里跑的是同一套判定；词表只做守卫，挡「拟 / 计划 / 有望」，不负责判断。' +
+      '同一批 ' + (A.sample || 310) + ' 句盲判实测：只数关键词，真动作召回 ' + f(rb.recall, '18.48%') + '（十条真动作漏掉八条）；模型读句后 ' + f(mb.recall, '74.85%') + '，六类加权准确率 ' + f(mb.acc, '75.45%') + '。' +
+      '<button class="br-btn sm" style="margin-left:8px" onclick="BR.switchTab(\'biz\')">看消融对照 →</button></div>';
+    if (anchor) out.insertBefore(d, anchor); else out.insertBefore(d, out.firstChild);
+  }
+  // 首屏可能后渲主卡：轮询补插，直到插入成功或 9 秒超时
+  (function pollWhoDecides() {
+    var n = 0;
+    var t = setInterval(function () {
+      n++;
+      try { renderWhoDecides(); } catch (e) { }
+      if (document.getElementById('brWhoDecides') || n > 22) clearInterval(t);
+    }, 400);
+  })();
   function renderCompanyExtras(code) {
     const el = document.getElementById('brCompanyExtra');
     if (!el) return;
     const cd = DC()[code];
     if (!cd) {
+      renderWhoDecides();
       el.innerHTML = '<div class="br-sec"><div class="br-sec-desc">当前为对比或多列表视图。点击任意公司名称进入单卡诊断后，下方会联动展示人工复核台、财务交叉验证、2026 最新公告与产业链位置。</div></div>';
       return;
     }
+    renderWhoDecides();
     el.innerHTML = '<div class="br-sec" style="padding:10px 16px;background:#eef6ff"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:#1d4473"><span>正在联动诊断：<b style="font-size:15px;color:#0B63C5">' + esc(cd.name) + '（' + code + '）</b> · 新模块已同步更新</span><div>' +
       [['601689', '拓普集团'], ['002050', '三花智控'], ['300124', '汇川技术'], ['300470', '中密对照']].map(function (p) { return '<button class="br-btn sm" style="margin-left:4px" onclick="BR.openCompany(\'' + p[0] + '\')">' + p[1] + '</button>'; }).join('') + '</div></div></div>' +
       renderReviewBox(code) + renderFinBlock(code) + renderCatBlock(code) + renderChainBlock(code);
@@ -2658,6 +2689,41 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
 
 </script>
 <script>window.BR_BIZ = {"ver": "V2.2-BIZ", "roll": {"cohorts": [{"year": 2020, "n_total": 356, "tiers": {"NONE": {"n": 160, "next_hard": 0.569, "mean_ret": 0.0362, "ex_csi": 0.2394, "ex_peer": 0.0525, "ex_peer_size": 0.0613, "win": 0.375}, "SOFT_EARLY": {"n": 128, "next_hard": 0.734, "mean_ret": -0.0325, "ex_csi": 0.1727, "ex_peer": -0.0361, "ex_peer_size": -0.0529, "win": 0.352}, "SOFT_DENSE": {"n": 27, "next_hard": 0.963, "mean_ret": -0.1658, "ex_csi": 0.0391, "ex_peer": -0.1877, "ex_peer_size": -0.1447, "win": 0.185}, "ENTRY": {"n": 41, "next_hard": 0.976, "mean_ret": 0.0195, "ex_csi": 0.2269, "ex_peer": 0.0313, "ex_peer_size": 0.0501, "win": 0.317}}, "dist": {"NONE": 160, "SOFT_EARLY": 128, "SOFT_DENSE": 27, "ENTRY": 41}, "entry_realised_next": 0.976}, {"year": 2021, "n_total": 410, "tiers": {"NONE": {"n": 168, "next_hard": 0.518, "mean_ret": 0.2198, "ex_csi": 0.2237, "ex_peer": -0.0255, "ex_peer_size": -0.0202, "win": 0.702}, "SOFT_EARLY": {"n": 145, "next_hard": 0.697, "mean_ret": 0.2507, "ex_csi": 0.2521, "ex_peer": -0.0055, "ex_peer_size": -0.0373, "win": 0.786}, "SOFT_DENSE": {"n": 32, "next_hard": 0.906, "mean_ret": 0.3374, "ex_csi": 0.3333, "ex_peer": 0.0909, "ex_peer_size": 0.1487, "win": 0.781}, "ENTRY": {"n": 65, "next_hard": 0.969, "mean_ret": 0.2967, "ex_csi": 0.2951, "ex_peer": 0.0336, "ex_peer_size": 0.0539, "win": 0.877}}, "dist": {"NONE": 168, "SOFT_EARLY": 145, "SOFT_DENSE": 32, "ENTRY": 65}, "entry_realised_next": 0.969}, {"year": 2022, "n_total": 454, "tiers": {"NONE": {"n": 169, "next_hard": 0.497, "mean_ret": -0.1607, "ex_csi": -0.0432, "ex_peer": -0.0672, "ex_peer_size": -0.048, "win": 0.237}, "SOFT_EARLY": {"n": 157, "next_hard": 0.637, "mean_ret": -0.0902, "ex_csi": 0.027, "ex_peer": 0.0139, "ex_peer_size": 0.0119, "win": 0.287}, "SOFT_DENSE": {"n": 48, "next_hard": 0.833, "mean_ret": 0.0053, "ex_csi": 0.1223, "ex_peer": 0.0784, "ex_peer_size": -0.0197, "win": 0.396}, "ENTRY": {"n": 80, "next_hard": 0.912, "mean_ret": -0.0169, "ex_csi": 0.099, "ex_peer": 0.0676, "ex_peer_size": 0.0582, "win": 0.412}}, "dist": {"NONE": 169, "SOFT_EARLY": 157, "SOFT_DENSE": 48, "ENTRY": 80}, "entry_realised_next": 0.912}, {"year": 2023, "n_total": 493, "tiers": {"NONE": {"n": 166, "next_hard": 0.482, "mean_ret": 0.3035, "ex_csi": 0.2418, "ex_peer": -0.0555, "ex_peer_size": -0.0605, "win": 0.783}, "SOFT_EARLY": {"n": 155, "next_hard": 0.568, "mean_ret": 0.3788, "ex_csi": 0.3112, "ex_peer": 0.0346, "ex_peer_size": 0.0185, "win": 0.794}, "SOFT_DENSE": {"n": 74, "next_hard": 0.784, "mean_ret": 0.3518, "ex_csi": 0.2908, "ex_peer": 0.0063, "ex_peer_size": 0.0693, "win": 0.757}, "ENTRY": {"n": 98, "next_hard": 0.878, "mean_ret": 0.371, "ex_csi": 0.3083, "ex_peer": 0.0347, "ex_peer_size": -0.0057, "win": 0.806}}, "dist": {"NONE": 166, "SOFT_EARLY": 155, "SOFT_DENSE": 74, "ENTRY": 98}, "entry_realised_next": 0.878}, {"year": 2024, "n_total": 505, "tiers": {"NONE": {"n": 86, "next_hard": 0.314, "mean_ret": 0.7266, "ex_csi": 0.4764, "ex_peer": 0.2429, "ex_peer_size": 0.1754, "win": 0.849}, "SOFT_EARLY": {"n": 178, "next_hard": 0.427, "mean_ret": 0.5505, "ex_csi": 0.3084, "ex_peer": 0.0569, "ex_peer_size": 0.0516, "win": 0.82}, "SOFT_DENSE": {"n": 111, "next_hard": 0.64, "mean_ret": 0.3179, "ex_csi": 0.0776, "ex_peer": -0.1593, "ex_peer_size": -0.1154, "win": 0.775}, "ENTRY": {"n": 130, "next_hard": 0.892, "mean_ret": 0.3823, "ex_csi": 0.1361, "ex_peer": -0.1026, "ex_peer_size": -0.029, "win": 0.7}}, "dist": {"NONE": 86, "SOFT_EARLY": 178, "SOFT_DENSE": 111, "ENTRY": 130}, "entry_realised_next": 0.892}], "pooled_next": {"NONE": {"n": 749, "next_hard": 0.493, "by_year": {"2020": 0.569, "2021": 0.518, "2022": 0.497, "2023": 0.482, "2024": 0.314}}, "SOFT_EARLY": {"n": 763, "next_hard": 0.602, "by_year": {"2020": 0.734, "2021": 0.697, "2022": 0.637, "2023": 0.568, "2024": 0.427}}, "SOFT_DENSE": {"n": 292, "next_hard": 0.767, "by_year": {"2020": 0.963, "2021": 0.906, "2022": 0.833, "2023": 0.784, "2024": 0.64}}, "ENTRY": {"n": 414, "next_hard": 0.913, "by_year": {"2020": 0.976, "2021": 0.969, "2022": 0.912, "2023": 0.878, "2024": 0.892}}}, "universe": 524, "entry_events": 414, "note": "点时口径：判定只用截至该年年报的句子；建仓 T+1；持有 365 天；超额对中证300 / 同行业 / 同行业同规模；CI 为按年份块 bootstrap。"}, "competitors": [{"name": "Wind 万得金融终端", "kind": "数据终端", "price": "3.98 万元/席·年（基础版）；配齐 EDB/AMS 等功能 >10 万元", "priceSrc": "证券时报 2026-01 报道业内标准价；申万宏源 2023 报价 2.688 万元/台、中位 3–4 万元", "verdict": "不提供：给的是公告/研报/数据，判定要分析师自己做", "quoteLevel": "原文可查，但不给「真动作/口号」结论", "url": "https://www.stcn.com/article/detail/3620915.html"}, {"name": "同花顺 iFinD", "kind": "数据终端", "price": "1.4 万元/席·年（标准账号）", "priceSrc": "证券时报 2026-01 报道；申万宏源 2023 区间 8,800–20,000 元", "verdict": "不提供：问财是行情与选股问答，不判跨界动作真伪", "quoteLevel": "原文可查，无判定结论", "url": "https://www.stcn.com/article/detail/3620915.html"}, {"name": "东方财富 Choice", "kind": "数据终端", "price": "1.8 万元/席·年（标准账号）", "priceSrc": "证券时报 2026-01 报道（2023 年申万宏源口径 ≤5,000 元/台）", "verdict": "不提供：数据 + 研报库，判定需人工", "quoteLevel": "原文可查，无判定结论", "url": "https://www.stcn.com/article/detail/3620915.html"}, {"name": "慧博智能策略终端", "kind": "研报库", "price": "基础版 8,980 元/年（现 139 元/月）；专业版 19,980 元/年（现 333 元/月）", "priceSrc": "慧博官方购买中心 2026-12-30 页面原价与折后价", "verdict": "不提供：研报全文检索与评分，无逐句动作判定", "quoteLevel": "研报原文可查，无判定结论", "url": "http://vip.hibor.com.cn"}, {"name": "AlphaSense", "kind": "海外文档搜索", "price": "中位合同 18,750 美元/年；单席 10,000–20,000 美元/年", "priceSrc": "Vendr 成交数据 41 笔（2026-02 更新），区间 9,250–51,000 美元", "verdict": "部分提供：AI 摘要与情绪，但不给「真动作/口号」二分，也不落页码原句", "quoteLevel": "摘要级，页码定位需自行回溯", "url": "https://marketintelligencetools.com/reports/alphasense-pricing/"}, {"name": "萝卜投研 / 东方财富妙想", "kind": "免费/会员制工具", "price": "免费入口 + 会员制（无公开企业报价）", "priceSrc": "公开页面仅列会员权益，未公布企业席位列价", "verdict": "不提供：面向看数据与问答，不产出可复核的动作判定", "quoteLevel": "原文可查，无判定结论", "url": ""}, {"name": "边界雷达 BoundaryRadar", "kind": "判定层（本作品）", "price": "1.2 万元/席·年（按 8 人团队 9.6 万元/年测算）", "priceSrc": "本作品定价方案（见 ROI 计算器，参数可现场调）", "verdict": "提供：一句话给出 NONE / 态度 / 密集表态 / 已动真格 四档，并区分首提与首个硬动作", "quoteLevel": "提供：每档结论都带 年·页·原句，原句逐字可核验、可点回巨潮原文", "url": ""}], "tools_cmp": [{"mode": "纯本地脚本", "speed": "1.33 秒/家（2,046 家 45.4 分钟）", "human": "0 次（首次需写脚本）", "consistency": "引擎指纹 SHA 一致、产物断言全过", "fit": "批量全市场跑分"}, {"mode": "小浣熊内跑", "speed": "2 分 25 秒/家（17:35:55 发提示词，17:38:25 三件产物落盘）", "human": "1 次（贴一次协议提示词）", "consistency": "与 8 个接口原始响应逐字一致，35/35 断言通过", "fit": "单家深挖 + 现场出 xlsx/pptx/小结"}, {"mode": "混合分工（推荐）", "speed": "小浣熊出判定 2 分 25 秒 → 本地门禁复跑 ≈20 秒", "human": "1 次", "consistency": "单文件 demo 直开、九项门禁全绿、35 项断言与本地引擎同源一致", "fit": "路演现场：平台里跑一次留痕，本地复算保交付"}], "roi": {"team": 8, "coverage": 300, "minPerCompany": 40, "costPerHour": 100, "seatPrice": 12000, "autoShare": 0.8276, "machinePerCompanySec": 1.33, "grossMargin": 0.8, "basis": "人工基线 40 分钟/家（行业访谈口径）；机器实测 1.33 秒/家（2,046 家 45.4 分钟）；双通道一致 82.76% → 需人工复核 17.24%"}, "generated": "2026-12-31T09:26:19"};</script>
+<script>window.BR_ABL = {
+ "sample": 310,
+ "ci95": [
+  0.6975,
+  0.8089
+ ],
+ "error_reduction": 0.5017,
+ "rows": [
+  {
+   "name": "词表规则基线",
+   "note": "只数关键词与排除词，无模型",
+   "acc": 0.5073,
+   "recall": 0.1848,
+   "prec": 0.5778,
+   "f1": 0.1995
+  },
+  {
+   "name": "语义判读 · 通道A",
+   "note": "模型逐句判硬/软 + 主体 + 理由",
+   "acc": 0.7346,
+   "recall": 0.8299,
+   "prec": 0.6467,
+   "f1": 0.7887
+  },
+  {
+   "name": "语义判读 · 通道B（采用）",
+   "note": "两批独立盲判，分歧取 B 并打待复核标记",
+   "acc": 0.7545,
+   "recall": 0.7485,
+   "prec": 0.7422,
+   "f1": 0.8057
+  }
+ ],
+ "note": "310 句盲判金标准、分层加权还原 4,688 句总体；参考标签按决策树独立裁决并附逐句理由"
+};</script>
 <script>
 /* BoundaryRadar V2.2 · ⑨ 商业与检验（ROI / 竞品锚 / 点时滚动 / 日更订阅 / 工具对照） */
 (function () {
@@ -2879,10 +2945,26 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
       '<div class="br-card" style="margin-top:12px;background:#f2fbf8;border-color:#c8ece2"><b>怎么读这张表：</b>批量全市场，本地最快（1.33 秒/家）；单家深挖还要出 xlsx、pptx、小结，小浣熊 2 分 25 秒全出完、我只需要贴一次提示词；路演现场用混合——平台里留痕，本地复算保交付，两边产物哈希与断言对得上。</div></div>';
   }
 
+  /* ---------- ⓪ 判定是谁在做：模型 vs 词表（消融实测） ---------- */
+  function pct(x) { return x == null ? '—' : (Number(x) * 100).toFixed(2) + '%'; }
+
+  function ablationHtml() {
+    var A = window.BR_ABL || { rows: [], ci95: [], error_reduction: 0, sample: 0 };
+    var rows = (A.rows || []).map(function (r) {
+      var mine = r.name.indexOf('采用') >= 0;
+      return '<tr' + (mine ? ' style="background:#eef7ff"' : '') + '><td><b>' + esc(r.name) + '</b><div style="font-size:11.5px;color:#7b8ea6">' + esc(r.note || '') + '</div></td><td>' + pct(r.acc) + '</td><td>' + pct(r.recall) + '</td><td>' + pct(r.prec) + '</td><td>' + pct(r.f1) + '</td></tr>';
+    }).join('');
+    var ci = (A.ci95 || []).map(pct).join('–');
+    return '<div class="br-sec"><div class="br-sec-hd"><div><div class="br-sec-t">🎯 判定是谁在做：模型读句 vs 词表数词 <span class="br-sec-tag">消融实测 · 去掉模型召回掉到 18.48%</span></div>' +
+      '<div class="br-sec-desc">同一批 ' + (A.sample || 310) + ' 句有盲判金标准。只靠词表数关键词：真动作召回 18.48%，十条真动作漏掉八条；换成模型逐句判「是不是本公司在花钱做」，召回 74.85%、六类加权准确率 75.45%（95% CI ' + ci + '），相对词表误差下降 ' + (Number(A.error_reduction || 0) * 100).toFixed(1) + '%。词表只留作守卫：挡「拟 / 计划 / 有望」，不负责判断。</div></div></div>' +
+      '<table class="br-table"><thead><tr><th>判定方式</th><th>六类加权准确率</th><th>真动作召回</th><th>真动作精确率</th><th>macro-F1</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="br-card" style="margin-top:12px;background:#f2fbf8;border-color:#c8ece2"><b>为什么主角是模型：</b>「积极布局机器人」和「已投产、已定点、已增资」字面只差几个字，只有读懂主语与动作才分得清。规则越写越多，只会把本就干这行的公司判错；模型判完，规则负责阈值与守卫，每条结论仍逐句回指年报页码。</div></div>';
+  }
+
   BR.renderBizTab = function () {
     var panel = document.getElementById('brTabPanel');
     if (!panel) return;
-    panel.innerHTML = '<div style="padding:4px 0 30px">' + roiHtml() + compHtml() + rollHtml() + wHtml() + toolsCmpHtml() + '</div>';
+    panel.innerHTML = '<div style="padding:4px 0 30px">' + ablationHtml() + roiHtml() + compHtml() + rollHtml() + wHtml() + toolsCmpHtml() + '</div>';
     BR.bizRoiLine();
     try { BR.bizScan(); } catch (e) { }
   };
