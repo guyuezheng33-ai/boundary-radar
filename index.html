@@ -1996,7 +1996,7 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
       '<button class="br-btn" onclick="window.open(\'' + ONLINE + 'evidence/raccoon_summary.md\',\'_blank\')">阅读小浣熊写的核验小结</button>' +
       '<button class="br-btn" onclick="BR.downloadNative(\'raccoon_pptx\')">下载小浣熊实测 PPT</button></div></div>' +
       // 路演与答辩材料下载
-      '<div class="br-sec"><div class="br-sec-t">答辩材料一键下载：16 页路演 PPT、工具实机附录与完整检验报告</div><div class="br-sec-desc">全部为与当前工作台同源更新后的明亮科技风成品（16 页 PPT 已逐页渲染验收），点击即可下载到本地查看。</div><div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><a class="br-btn pri" href="https://guyuezheng33-ai.github.io/boundary-radar/materials/roadshow-v22.pptx" download>⬇ 下载 16 页路演 PPT</a><a class="br-btn" href="https://guyuezheng33-ai.github.io/boundary-radar/materials/roadshow-v22.pdf" download>PDF 版（官网建议格式）</a><a class="br-btn" href="https://guyuezheng33-ai.github.io/boundary-radar/materials/appendix-tools-v22.pptx" download>⬇ 下载 7 页工具实机附录</a><a class="br-btn" href="https://guyuezheng33-ai.github.io/boundary-radar/materials/appendix-tools-v22.pdf" download>附录 PDF 版</a><a class="br-btn" href="https://guyuezheng33-ai.github.io/boundary-radar/materials/writeup.md" target="_blank">查看完整 writeup 说明</a><a class="br-btn" href="https://guyuezheng33-ai.github.io/boundary-radar/materials/test-report.md" target="_blank">查看全流程检验报告</a></div></div>' +
+      '<div class="br-sec"><div class="br-sec-t">答辩材料一键下载：16 页路演 PPT、工具实机附录与完整检验报告</div><div class="br-sec-desc">全部为与当前工作台同源更新后的明亮科技风成品（16 页 PPT 已逐页渲染验收），点击即可下载到本地查看。</div><div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><a class="br-btn pri" href="https://guyuezheng33-ai.github.io/boundary-radar/materials/roadshow-v21.pptx" download>⬇ 下载 16 页路演 PPT</a><a class="br-btn" href="https://guyuezheng33-ai.github.io/boundary-radar/materials/roadshow-v21.pdf" download>PDF 版（官网建议格式）</a><a class="br-btn" href="https://guyuezheng33-ai.github.io/boundary-radar/materials/appendix-tools-v21.pptx" download>⬇ 下载 7 页工具实机附录</a><a class="br-btn" href="https://guyuezheng33-ai.github.io/boundary-radar/materials/appendix-tools-v21.pdf" download>附录 PDF 版</a><a class="br-btn" href="https://guyuezheng33-ai.github.io/boundary-radar/materials/writeup.md" target="_blank">查看完整 writeup 说明</a><a class="br-btn" href="https://guyuezheng33-ai.github.io/boundary-radar/materials/test-report.md" target="_blank">查看全流程检验报告</a></div></div>' +
       // 原生底稿下载区
       '<div class="br-sec"><div class="br-sec-t">研究底稿一键带走：原生 Excel（6 张表带公式与超链接）+ PPT（5 页简报）</div><div class="br-sec-desc">底稿不是截图或纯文本：含「复核确认总览、证据链明细（带 =HYPERLINK 公式直达原文页）、2026 公告催化、财务交叉验证（带同比与费用率公式）、分部收入兑现（带亿元换算公式）、复核操作流水」6 张表。</div>' +
       '<div class="br-grid3" style="margin-top:12px"><div class="br-card"><div style="font-weight:800;color:#0b2a52">拓普集团（601689）单家深度底稿</div><div style="font-size:12px;color:#68809d;margin:4px 0 10px">含 50 亿基地原句、财务页码与分部收入公式</div><button class="br-btn pri sm" onclick="BR.downloadNative(\'tuopu_xlsx\')">下载 Excel (.xlsx)</button> <button class="br-btn sm" onclick="BR.downloadNative(\'tuopu_pptx\')">下载简报 (.pptx)</button></div>' +
@@ -2693,9 +2693,9 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
     }
     return '<div class="br-sec" id="bizRoi">' +
       '<div class="br-sec-hd"><div><div class="br-sec-t">💰 客户账：一年到底省多少、值不值 <span class="br-sec-tag">现场可调</span></div>' +
-      '<div class="br-sec-desc">左边三个滑块现场改，右边四个数字当场重算。基准：人工初筛 40 分钟/家（行业访谈口径），机器实测 1.33 秒/家（2,046 家 45.4 分钟），双通道一致 82.76% → 只留 17.24% 需要人工复核。</div></div></div>' +
+      '<div class="br-sec-desc">四个滑块现场改，右边四个数字当场重算。基准：人工初筛 40 分钟/家（行业访谈口径），机器实测 1.33 秒/家（2,046 家 45.4 分钟），双通道一致 82.76% → 只留 17.24% 需要人工复核。<b>把人工基线拖到 20 分钟/家，就是最保守的那一档。</b></div></div></div>' +
       '<div style="display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start">' +
-      '<div class="br-card">' + sl('bizTeam', '研究团队人数', 2, 60, 1, ROI.team, '人') + sl('bizCov', '覆盖制造业标的', 30, 1200, 10, ROI.coverage, '家') + sl('bizCost', '研究员全成本', 40, 300, 5, ROI.costH, '元/小时') +
+      '<div class="br-card">' + sl('bizTeam', '研究团队人数', 2, 60, 1, ROI.team, '人') + sl('bizCov', '覆盖制造业标的', 30, 1200, 10, ROI.coverage, '家') + sl('bizMin', '人工初筛基线', 15, 60, 1, ROI.minPer, '分钟/家') + sl('bizCost', '研究员全成本', 40, 300, 5, ROI.costH, '元/小时') +
       '<div style="font-size:12px;color:#7b8ea6;margin-top:8px">席位定价：1.2 万元/席·年（可谈）；机器侧成本 <0.01 元/家，可忽略</div></div>' +
       '<div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">' +
       '<div class="br-card"><div class="br-kpi" id="bizK1">' + fmt(r.yearH) + '</div><div class="br-kpi-lbl">年省人工（小时）</div></div>' +
@@ -2704,14 +2704,17 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
       '<div class="br-card"><div class="br-kpi" id="bizK4">' + fmt(r.net, 0) + '</div><div class="br-kpi-lbl">客户净省（元/年）</div></div></div>' +
       '<table class="br-table" style="margin-top:12px"><thead><tr><th>按小时成本</th><th>年省工时</th><th>年省成本</th><th>投入产出比</th><th>客户净省</th></tr></thead><tbody id="bizRoiRows">' + rows + '</tbody></table>' +
       '<div class="br-card" style="margin-top:12px;background:#f2fbf8;border-color:#c8ece2"><b>一句话结论：</b><span id="bizRoiLine"></span></div>' +
+      '<div class="br-card" id="bizRoiConserve" style="margin-top:8px;background:#fffdf5;border-color:#f3e2b8;font-size:12.5px;line-height:1.7"></div>' +
       '<div style="margin-top:12px;font-size:12.5px;color:#55708f;line-height:1.7"><b>采购路径（三步走，可落地）：</b>① 8 席试点 3 个月，按「复核通过率 ≥80%、单家 ≤3 分钟」验收 → ② 试点达标后按团队席位续费，扩展第二赛道（词包 10 分钟建好）→ ③ 数据/研究部门公有化：把判定结果接进内部投研库（MCP 8 工具已就绪）。</div></div></div></div>';
   }
   BR.bizRoi = function (el) {
     ROI.team = +document.getElementById('bizTeam').value;
     ROI.coverage = +document.getElementById('bizCov').value;
+    ROI.minPer = +document.getElementById('bizMin').value;
     ROI.costH = +document.getElementById('bizCost').value;
     document.getElementById('bizTeamV').textContent = fmt(ROI.team) + ' 人';
     document.getElementById('bizCovV').textContent = fmt(ROI.coverage) + ' 家';
+    document.getElementById('bizMinV').textContent = fmt(ROI.minPer) + ' 分钟/家';
     document.getElementById('bizCostV').textContent = fmt(ROI.costH) + ' 元/小时';
     var r = roiCalc();
     document.getElementById('bizK1').textContent = fmt(r.yearH);
@@ -2727,8 +2730,16 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
   BR.bizRoiLine = function () {
     var r = roiCalc(), el = document.getElementById('bizRoiLine');
     if (!el) return;
-    el.textContent = ROI.team + ' 人团队覆盖 ' + ROI.coverage + ' 家标的，人工初筛每月 ' + fmt(r.minMonth, 0) + ' 小时 → 用后 ' + fmt(r.afterMonth, 1) +
+    el.textContent = ROI.team + ' 人团队覆盖 ' + ROI.coverage + ' 家标的、按 ' + ROI.minPer + ' 分钟/家，人工初筛每月 ' + fmt(r.minMonth, 0) + ' 小时 → 用后 ' + fmt(r.afterMonth, 1) +
       ' 小时，一年省 ' + fmt(r.yearH) + ' 小时、' + fmt(r.saveY, 0) + ' 元；席位投入 ' + fmt(r.seatY, 0) + ' 元/年，投入产出比 ' + r.ratio.toFixed(2) + ' 倍，客户净省 ' + fmt(r.net, 0) + ' 元。';
+    var cs = document.getElementById('bizRoiConserve');
+    if (cs) {
+      var a = roiCalc({ team: ROI.team, coverage: ROI.coverage, minPer: 20, costH: 100, seat: ROI.seat, auto: ROI.auto });
+      var b = roiCalc({ team: ROI.team, coverage: ROI.coverage, minPer: 20, costH: 120, seat: ROI.seat, auto: ROI.auto });
+      var c = roiCalc({ team: ROI.team, coverage: ROI.coverage, minPer: 20, costH: 80, seat: ROI.seat, auto: ROI.auto });
+      cs.innerHTML = '<b>保守兜底（人工只要 20 分钟/家）：</b>年省工时 ' + fmt(a.yearH) + ' 小时；投入产出比 ' + c.ratio.toFixed(2) +
+        ' 倍（80 元/小时）→ <b>' + a.ratio.toFixed(2) + ' 倍</b>（100）→ <b>' + b.ratio.toFixed(2) + ' 倍</b>（120）。即使人工比访谈口径快一倍，100 元/小时仍打平、120 元/小时仍有 ' + b.ratio.toFixed(1) + ' 倍。';
+    }
   };
 
   /* ---------- ② 竞品价格锚 ---------- */
@@ -2763,7 +2774,8 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
         '<div style="font-size:13px;font-weight:800;color:#0b2a52;margin-top:5px">' + (v * 100).toFixed(0) + '%</div><div style="font-size:12px;color:#5b7391">' + TNAME[t] + '</div></div>';
     }).join('');
     return '<div class="br-sec"><div class="br-sec-hd"><div><div class="br-sec-t">📈 点时滚动检验：四个年度各自跑一遍，结论还站得住 <span class="br-sec-tag">无未来函数</span></div>' +
-      '<div class="br-sec-desc">每个年度只用「当年及以前已披露的年报」判状态，然后看下一年这家公司有没有继续真砸钱。' + (R.universe || 0) + ' 家有行情有披露日的公司、5 个年度（2020–2024）、' + (R.entry_events || 0) + ' 个「已动真格」事件。</div></div></div>' +
+      '<div class="br-sec-desc">每个年度只用「当年及以前已披露的年报」判状态，然后看下一年这家公司有没有继续真砸钱。' + (R.universe || 0) + ' 家有行情有披露日的公司、5 个年度（2020–2024）、' + (R.entry_events || 0) + ' 个「已动真格」事件。' +
+      '<br><b>口径分层（两个数字别混着比）：</b>这里是<b>回测口径</b>——规则引擎在 ' + (R.universe || 0) + ' 家可回溯样本上的「点时状态」，按硬动作句 ≥6 句且落在 ≥2 个年度判定；产品首页那句「45 家已动真格」是<b>全市场 2,046 家里的人工复核 + 财务过账后的终态</b>。同一套词包、两层口径：回测要的是可逐年复算，终态要的是能签字交付。</div></div></div>' +
       '<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:end">' +
       '<div><table class="br-table">' + head + body + '</table></div>' +
       '<div class="br-card"><div style="font-size:12.5px;color:#55708f;margin-bottom:6px">四档合起来（' + fmt((pn.NONE || {}).n || 0) + ' + ' + fmt((pn.SOFT_EARLY || {}).n || 0) + ' + ' + fmt((pn.SOFT_DENSE || {}).n || 0) + ' + ' + fmt((pn.ENTRY || {}).n || 0) + ' 个观察）</div>' +
