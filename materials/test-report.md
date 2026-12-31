@@ -550,3 +550,13 @@ python batch_v1.py --status          # 看进度
 
 - `prebuilt/` 下三份 `.xlsx` 均为 6 张工作表且含公式单元格；三份 `.pptx` 均为 5 页。
 - 新版 16 页《边界雷达-胡朝铮-路演PPT.pptx》与 6 页《工具实机附录.pptx》已经本机 PowerPoint COM 导出每页 PNG 逐页检查，明亮白底蓝青科技风、无文字重叠与溢出。
+
+
+## 十一、V2.2 新增门禁 10 / 11（2026-12-31 实测）
+
+| 门禁 | 脚本 | 判据 | 结果 |
+|---|---|---|---|
+| 10 商业与检验页互操作 | `verify/biz_tab.py` → `verify/out/biz_tab.json` | 五块内容（客户账 / 竞品锚 / 点时滚动 / 日更订阅 / 工具对照）全部渲染；ROI 滑块改动后结论行与四个 KPI 同步变化；竞品表 7 行且含价格文本；订阅加两家公司 + 一个赛道后扫描出结果；删除生效；`pageerrors=[]` | PASS（表格行数 [3,7,6,3]，扫 150 条事件、命中 46 条、页面报错 0） |
+| 11 五点滚动回测四档单调 | `verify/backtest_roll.py` → `verify/out/backtest_roll.json`，由 `run_all.py::c11_roll_backtest` 断言 | 5 个 cohort 均存在；合层与逐层四档「次年继续硬动作」比例严格递增；`entry_events ≥ 400` | PASS（49/60/77/91，entry_events=414，universe=524） |
+
+复跑：`python verify/biz_tab.py` 与 `python verify/backtest_roll.py`，再执行 `python verify/run_all.py` 一次看全量十一项；2026-12-31 最新一次输出 `=== RUN_ALL RESULT: ALL PASS ===`。

@@ -10,8 +10,8 @@
 
 | 材料 | 下载链接 |
 |---|---|
-| 16 页路演 PPT（明亮科技风） | https://guyuezheng33-ai.github.io/boundary-radar/materials/roadshow-v21.pptx |
-| 6 页工具实机附录 PPT | https://guyuezheng33-ai.github.io/boundary-radar/materials/appendix-tools-v21.pptx |
+| 16 页路演 PPT（明亮科技风） | https://guyuezheng33-ai.github.io/boundary-radar/materials/roadshow-v22.pptx |
+| 6 页工具实机附录 PPT | https://guyuezheng33-ai.github.io/boundary-radar/materials/appendix-tools-v22.pptx |
 | 完整研究与方法说明（writeup） | https://guyuezheng33-ai.github.io/boundary-radar/materials/writeup.md |
 | 全流程检验报告（含第二十二节总门禁） | https://guyuezheng33-ai.github.io/boundary-radar/materials/test-report.md |
 | 便携 Skill 完整包（1.73 MB，含引擎与数据） | https://guyuezheng33-ai.github.io/boundary-radar/prebuilt/boundary-radar-skill.zip |
