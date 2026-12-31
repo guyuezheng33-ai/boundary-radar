@@ -312,6 +312,7 @@ body.br-subtab #brTabPanel{padding-top:6px}
     <button class="nb-tab" data-tab="review" onclick="BR.switchTab('review')">⑥ 我的复核台</button>
     <button class="nb-tab" data-tab="eval" onclick="BR.switchTab('eval')">⑦ 效果有多准</button>
     <button class="nb-tab" data-tab="tools" onclick="BR.switchTab('tools')">⑧ 工具接入与小浣熊实测</button>
+    <button class="nb-tab" data-tab="biz" onclick="BR.switchTab('biz')">⑨ 商业与检验</button>
   </div>
 </div>
 
@@ -2653,6 +2654,234 @@ document.querySelectorAll('.hero-k .click').forEach(function(el){
   window.addEventListener('hashchange', function () { try { BR3.applySharedFromURL(location.hash); } catch (e) { } });
 
   window.BR.renderThemeTab = window.BR.renderSolidTab;
+})();
+
+</script>
+<script>window.BR_BIZ = {"ver": "V2.2-BIZ", "roll": {"cohorts": [{"year": 2020, "n_total": 356, "tiers": {"NONE": {"n": 160, "next_hard": 0.569, "mean_ret": 0.0362, "ex_csi": 0.2394, "ex_peer": 0.0525, "ex_peer_size": 0.0613, "win": 0.375}, "SOFT_EARLY": {"n": 128, "next_hard": 0.734, "mean_ret": -0.0325, "ex_csi": 0.1727, "ex_peer": -0.0361, "ex_peer_size": -0.0529, "win": 0.352}, "SOFT_DENSE": {"n": 27, "next_hard": 0.963, "mean_ret": -0.1658, "ex_csi": 0.0391, "ex_peer": -0.1877, "ex_peer_size": -0.1447, "win": 0.185}, "ENTRY": {"n": 41, "next_hard": 0.976, "mean_ret": 0.0195, "ex_csi": 0.2269, "ex_peer": 0.0313, "ex_peer_size": 0.0501, "win": 0.317}}, "dist": {"NONE": 160, "SOFT_EARLY": 128, "SOFT_DENSE": 27, "ENTRY": 41}, "entry_realised_next": 0.976}, {"year": 2021, "n_total": 410, "tiers": {"NONE": {"n": 168, "next_hard": 0.518, "mean_ret": 0.2198, "ex_csi": 0.2237, "ex_peer": -0.0255, "ex_peer_size": -0.0202, "win": 0.702}, "SOFT_EARLY": {"n": 145, "next_hard": 0.697, "mean_ret": 0.2507, "ex_csi": 0.2521, "ex_peer": -0.0055, "ex_peer_size": -0.0373, "win": 0.786}, "SOFT_DENSE": {"n": 32, "next_hard": 0.906, "mean_ret": 0.3374, "ex_csi": 0.3333, "ex_peer": 0.0909, "ex_peer_size": 0.1487, "win": 0.781}, "ENTRY": {"n": 65, "next_hard": 0.969, "mean_ret": 0.2967, "ex_csi": 0.2951, "ex_peer": 0.0336, "ex_peer_size": 0.0539, "win": 0.877}}, "dist": {"NONE": 168, "SOFT_EARLY": 145, "SOFT_DENSE": 32, "ENTRY": 65}, "entry_realised_next": 0.969}, {"year": 2022, "n_total": 454, "tiers": {"NONE": {"n": 169, "next_hard": 0.497, "mean_ret": -0.1607, "ex_csi": -0.0432, "ex_peer": -0.0672, "ex_peer_size": -0.048, "win": 0.237}, "SOFT_EARLY": {"n": 157, "next_hard": 0.637, "mean_ret": -0.0902, "ex_csi": 0.027, "ex_peer": 0.0139, "ex_peer_size": 0.0119, "win": 0.287}, "SOFT_DENSE": {"n": 48, "next_hard": 0.833, "mean_ret": 0.0053, "ex_csi": 0.1223, "ex_peer": 0.0784, "ex_peer_size": -0.0197, "win": 0.396}, "ENTRY": {"n": 80, "next_hard": 0.912, "mean_ret": -0.0169, "ex_csi": 0.099, "ex_peer": 0.0676, "ex_peer_size": 0.0582, "win": 0.412}}, "dist": {"NONE": 169, "SOFT_EARLY": 157, "SOFT_DENSE": 48, "ENTRY": 80}, "entry_realised_next": 0.912}, {"year": 2023, "n_total": 493, "tiers": {"NONE": {"n": 166, "next_hard": 0.482, "mean_ret": 0.3035, "ex_csi": 0.2418, "ex_peer": -0.0555, "ex_peer_size": -0.0605, "win": 0.783}, "SOFT_EARLY": {"n": 155, "next_hard": 0.568, "mean_ret": 0.3788, "ex_csi": 0.3112, "ex_peer": 0.0346, "ex_peer_size": 0.0185, "win": 0.794}, "SOFT_DENSE": {"n": 74, "next_hard": 0.784, "mean_ret": 0.3518, "ex_csi": 0.2908, "ex_peer": 0.0063, "ex_peer_size": 0.0693, "win": 0.757}, "ENTRY": {"n": 98, "next_hard": 0.878, "mean_ret": 0.371, "ex_csi": 0.3083, "ex_peer": 0.0347, "ex_peer_size": -0.0057, "win": 0.806}}, "dist": {"NONE": 166, "SOFT_EARLY": 155, "SOFT_DENSE": 74, "ENTRY": 98}, "entry_realised_next": 0.878}, {"year": 2024, "n_total": 505, "tiers": {"NONE": {"n": 86, "next_hard": 0.314, "mean_ret": 0.7266, "ex_csi": 0.4764, "ex_peer": 0.2429, "ex_peer_size": 0.1754, "win": 0.849}, "SOFT_EARLY": {"n": 178, "next_hard": 0.427, "mean_ret": 0.5505, "ex_csi": 0.3084, "ex_peer": 0.0569, "ex_peer_size": 0.0516, "win": 0.82}, "SOFT_DENSE": {"n": 111, "next_hard": 0.64, "mean_ret": 0.3179, "ex_csi": 0.0776, "ex_peer": -0.1593, "ex_peer_size": -0.1154, "win": 0.775}, "ENTRY": {"n": 130, "next_hard": 0.892, "mean_ret": 0.3823, "ex_csi": 0.1361, "ex_peer": -0.1026, "ex_peer_size": -0.029, "win": 0.7}}, "dist": {"NONE": 86, "SOFT_EARLY": 178, "SOFT_DENSE": 111, "ENTRY": 130}, "entry_realised_next": 0.892}], "pooled_next": {"NONE": {"n": 749, "next_hard": 0.493, "by_year": {"2020": 0.569, "2021": 0.518, "2022": 0.497, "2023": 0.482, "2024": 0.314}}, "SOFT_EARLY": {"n": 763, "next_hard": 0.602, "by_year": {"2020": 0.734, "2021": 0.697, "2022": 0.637, "2023": 0.568, "2024": 0.427}}, "SOFT_DENSE": {"n": 292, "next_hard": 0.767, "by_year": {"2020": 0.963, "2021": 0.906, "2022": 0.833, "2023": 0.784, "2024": 0.64}}, "ENTRY": {"n": 414, "next_hard": 0.913, "by_year": {"2020": 0.976, "2021": 0.969, "2022": 0.912, "2023": 0.878, "2024": 0.892}}}, "universe": 524, "entry_events": 414, "note": "点时口径：判定只用截至该年年报的句子；建仓 T+1；持有 365 天；超额对中证300 / 同行业 / 同行业同规模；CI 为按年份块 bootstrap。"}, "competitors": [{"name": "Wind 万得金融终端", "kind": "数据终端", "price": "3.98 万元/席·年（基础版）；配齐 EDB/AMS 等功能 >10 万元", "priceSrc": "证券时报 2026-01 报道业内标准价；申万宏源 2023 报价 2.688 万元/台、中位 3–4 万元", "verdict": "不提供：给的是公告/研报/数据，判定要分析师自己做", "quoteLevel": "原文可查，但不给「真动作/口号」结论", "url": "https://www.stcn.com/article/detail/3620915.html"}, {"name": "同花顺 iFinD", "kind": "数据终端", "price": "1.4 万元/席·年（标准账号）", "priceSrc": "证券时报 2026-01 报道；申万宏源 2023 区间 8,800–20,000 元", "verdict": "不提供：问财是行情与选股问答，不判跨界动作真伪", "quoteLevel": "原文可查，无判定结论", "url": "https://www.stcn.com/article/detail/3620915.html"}, {"name": "东方财富 Choice", "kind": "数据终端", "price": "1.8 万元/席·年（标准账号）", "priceSrc": "证券时报 2026-01 报道（2023 年申万宏源口径 ≤5,000 元/台）", "verdict": "不提供：数据 + 研报库，判定需人工", "quoteLevel": "原文可查，无判定结论", "url": "https://www.stcn.com/article/detail/3620915.html"}, {"name": "慧博智能策略终端", "kind": "研报库", "price": "基础版 8,980 元/年（现 139 元/月）；专业版 19,980 元/年（现 333 元/月）", "priceSrc": "慧博官方购买中心 2026-12-30 页面原价与折后价", "verdict": "不提供：研报全文检索与评分，无逐句动作判定", "quoteLevel": "研报原文可查，无判定结论", "url": "http://vip.hibor.com.cn"}, {"name": "AlphaSense", "kind": "海外文档搜索", "price": "中位合同 18,750 美元/年；单席 10,000–20,000 美元/年", "priceSrc": "Vendr 成交数据 41 笔（2026-02 更新），区间 9,250–51,000 美元", "verdict": "部分提供：AI 摘要与情绪，但不给「真动作/口号」二分，也不落页码原句", "quoteLevel": "摘要级，页码定位需自行回溯", "url": "https://marketintelligencetools.com/reports/alphasense-pricing/"}, {"name": "萝卜投研 / 东方财富妙想", "kind": "免费/会员制工具", "price": "免费入口 + 会员制（无公开企业报价）", "priceSrc": "公开页面仅列会员权益，未公布企业席位列价", "verdict": "不提供：面向看数据与问答，不产出可复核的动作判定", "quoteLevel": "原文可查，无判定结论", "url": ""}, {"name": "边界雷达 BoundaryRadar", "kind": "判定层（本作品）", "price": "1.2 万元/席·年（按 8 人团队 9.6 万元/年测算）", "priceSrc": "本作品定价方案（见 ROI 计算器，参数可现场调）", "verdict": "提供：一句话给出 NONE / 态度 / 密集表态 / 已动真格 四档，并区分首提与首个硬动作", "quoteLevel": "提供：每档结论都带 年·页·原句，原句逐字可核验、可点回巨潮原文", "url": ""}], "tools_cmp": [{"mode": "纯本地脚本", "speed": "1.33 秒/家（2,046 家 45.4 分钟）", "human": "0 次（首次需写脚本）", "consistency": "引擎指纹 SHA 一致、产物断言全过", "fit": "批量全市场跑分"}, {"mode": "小浣熊内跑", "speed": "2 分 25 秒/家（17:35:55 发提示词，17:38:25 三件产物落盘）", "human": "1 次（贴一次协议提示词）", "consistency": "与 8 个接口原始响应逐字一致，35/35 断言通过", "fit": "单家深挖 + 现场出 xlsx/pptx/小结"}, {"mode": "混合分工（推荐）", "speed": "小浣熊出判定 2 分 25 秒 → 本地门禁复跑 ≈20 秒", "human": "1 次", "consistency": "单文件 demo 直开、九项门禁全绿、35 项断言与本地引擎同源一致", "fit": "路演现场：平台里跑一次留痕，本地复算保交付"}], "roi": {"team": 8, "coverage": 300, "minPerCompany": 40, "costPerHour": 100, "seatPrice": 12000, "autoShare": 0.8276, "machinePerCompanySec": 1.33, "grossMargin": 0.8, "basis": "人工基线 40 分钟/家（行业访谈口径）；机器实测 1.33 秒/家（2,046 家 45.4 分钟）；双通道一致 82.76% → 需人工复核 17.24%"}, "generated": "2026-12-31T09:26:19"};</script>
+<script>
+/* BoundaryRadar V2.2 · ⑨ 商业与检验（ROI / 竞品锚 / 点时滚动 / 日更订阅 / 工具对照） */
+(function () {
+  var BIZ = window.BR_BIZ || {};
+  var TIERS = ['NONE', 'SOFT_EARLY', 'SOFT_DENSE', 'ENTRY'];
+  var TNAME = { NONE: '未检出', SOFT_EARLY: '早期表态', SOFT_DENSE: '密集表态', ENTRY: '已动真格' };
+  var TCOL = { NONE: '#94a3b8', SOFT_EARLY: '#60a5fa', SOFT_DENSE: '#0D9488', ENTRY: '#0B63C5' };
+  function fmt(n, d) { n = Number(n) || 0; return n.toLocaleString('zh-CN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+  /* ---------- ① ROI 计算器 ---------- */
+  var ROI = { team: 8, coverage: 300, minPer: 40, costH: 100, seat: 12000, auto: 0.8276 };
+  function roiCalc(o) {
+    o = o || ROI;
+    var minMonth = o.coverage * o.minPer / 60;
+    var afterMonth = minMonth * (1 - o.auto);
+    var yearH = (minMonth - afterMonth) * 12;
+    var saveY = yearH * o.costH;
+    var seatY = o.team * o.seat;
+    return { minMonth: minMonth, afterMonth: afterMonth, yearH: yearH, saveY: saveY, seatY: seatY,
+             ratio: saveY / seatY, net: saveY - seatY };
+  }
+  function roiHtml() {
+    var r = roiCalc();
+    var rows = [80, 100, 120].map(function (c) {
+      var x = roiCalc({ team: ROI.team, coverage: ROI.coverage, minPer: ROI.minPer, costH: c, seat: ROI.seat, auto: ROI.auto });
+      return '<tr><td>' + c + ' 元/小时</td><td>' + fmt(x.yearH) + ' 小时</td><td>' + fmt(x.saveY, 0) + ' 元</td><td><b style="color:#0B63C5">' + x.ratio.toFixed(2) + ' ×</b></td><td>' + fmt(x.net, 0) + ' 元</td></tr>';
+    }).join('');
+    function sl(id, lbl, min, max, step, val, unit) {
+      return '<div style="margin:10px 0"><div style="font-size:12.5px;color:#55708f;margin-bottom:4px">' + lbl + '：<b id="' + id + 'V" style="color:#0B63C5">' + fmt(val) + ' ' + unit + '</b></div>' +
+        '<input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" style="width:100%;accent-color:#0B63C5" ' +
+        'oninput="BR.bizRoi(this)"></div>';
+    }
+    return '<div class="br-sec" id="bizRoi">' +
+      '<div class="br-sec-hd"><div><div class="br-sec-t">💰 客户账：一年到底省多少、值不值 <span class="br-sec-tag">现场可调</span></div>' +
+      '<div class="br-sec-desc">左边三个滑块现场改，右边四个数字当场重算。基准：人工初筛 40 分钟/家（行业访谈口径），机器实测 1.33 秒/家（2,046 家 45.4 分钟），双通道一致 82.76% → 只留 17.24% 需要人工复核。</div></div></div>' +
+      '<div style="display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start">' +
+      '<div class="br-card">' + sl('bizTeam', '研究团队人数', 2, 60, 1, ROI.team, '人') + sl('bizCov', '覆盖制造业标的', 30, 1200, 10, ROI.coverage, '家') + sl('bizCost', '研究员全成本', 40, 300, 5, ROI.costH, '元/小时') +
+      '<div style="font-size:12px;color:#7b8ea6;margin-top:8px">席位定价：1.2 万元/席·年（可谈）；机器侧成本 <0.01 元/家，可忽略</div></div>' +
+      '<div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">' +
+      '<div class="br-card"><div class="br-kpi" id="bizK1">' + fmt(r.yearH) + '</div><div class="br-kpi-lbl">年省人工（小时）</div></div>' +
+      '<div class="br-card"><div class="br-kpi" id="bizK2">' + fmt(r.saveY, 0) + '</div><div class="br-kpi-lbl">年省人力成本（元）</div></div>' +
+      '<div class="br-card"><div class="br-kpi" id="bizK3">' + r.ratio.toFixed(2) + ' ×</div><div class="br-kpi-lbl">投入产出比（省/席位费）</div></div>' +
+      '<div class="br-card"><div class="br-kpi" id="bizK4">' + fmt(r.net, 0) + '</div><div class="br-kpi-lbl">客户净省（元/年）</div></div></div>' +
+      '<table class="br-table" style="margin-top:12px"><thead><tr><th>按小时成本</th><th>年省工时</th><th>年省成本</th><th>投入产出比</th><th>客户净省</th></tr></thead><tbody id="bizRoiRows">' + rows + '</tbody></table>' +
+      '<div class="br-card" style="margin-top:12px;background:#f2fbf8;border-color:#c8ece2"><b>一句话结论：</b><span id="bizRoiLine"></span></div>' +
+      '<div style="margin-top:12px;font-size:12.5px;color:#55708f;line-height:1.7"><b>采购路径（三步走，可落地）：</b>① 8 席试点 3 个月，按「复核通过率 ≥80%、单家 ≤3 分钟」验收 → ② 试点达标后按团队席位续费，扩展第二赛道（词包 10 分钟建好）→ ③ 数据/研究部门公有化：把判定结果接进内部投研库（MCP 8 工具已就绪）。</div></div></div></div>';
+  }
+  BR.bizRoi = function (el) {
+    ROI.team = +document.getElementById('bizTeam').value;
+    ROI.coverage = +document.getElementById('bizCov').value;
+    ROI.costH = +document.getElementById('bizCost').value;
+    document.getElementById('bizTeamV').textContent = fmt(ROI.team) + ' 人';
+    document.getElementById('bizCovV').textContent = fmt(ROI.coverage) + ' 家';
+    document.getElementById('bizCostV').textContent = fmt(ROI.costH) + ' 元/小时';
+    var r = roiCalc();
+    document.getElementById('bizK1').textContent = fmt(r.yearH);
+    document.getElementById('bizK2').textContent = fmt(r.saveY, 0);
+    document.getElementById('bizK3').textContent = r.ratio.toFixed(2) + ' ×';
+    document.getElementById('bizK4').textContent = fmt(r.net, 0);
+    document.getElementById('bizRoiRows').innerHTML = [80, 100, 120].map(function (c) {
+      var x = roiCalc({ team: ROI.team, coverage: ROI.coverage, minPer: ROI.minPer, costH: c, seat: ROI.seat, auto: ROI.auto });
+      return '<tr><td>' + c + ' 元/小时</td><td>' + fmt(x.yearH) + ' 小时</td><td>' + fmt(x.saveY, 0) + ' 元</td><td><b style="color:#0B63C5">' + x.ratio.toFixed(2) + ' ×</b></td><td>' + fmt(x.net, 0) + ' 元</td></tr>';
+    }).join('');
+    BR.bizRoiLine();
+  };
+  BR.bizRoiLine = function () {
+    var r = roiCalc(), el = document.getElementById('bizRoiLine');
+    if (!el) return;
+    el.textContent = ROI.team + ' 人团队覆盖 ' + ROI.coverage + ' 家标的，人工初筛每月 ' + fmt(r.minMonth, 0) + ' 小时 → 用后 ' + fmt(r.afterMonth, 1) +
+      ' 小时，一年省 ' + fmt(r.yearH) + ' 小时、' + fmt(r.saveY, 0) + ' 元；席位投入 ' + fmt(r.seatY, 0) + ' 元/年，投入产出比 ' + r.ratio.toFixed(2) + ' 倍，客户净省 ' + fmt(r.net, 0) + ' 元。';
+  };
+
+  /* ---------- ② 竞品价格锚 ---------- */
+  function compHtml() {
+    var rows = (BIZ.competitors || []).map(function (c) {
+      var mine = c.name.indexOf('边界雷达') >= 0;
+      return '<tr' + (mine ? ' style="background:#eef7ff"' : '') + '><td><b>' + esc(c.name) + '</b><div style="font-size:11.5px;color:#7b8ea6">' + esc(c.kind) + '</div></td>' +
+        '<td style="min-width:190px">' + esc(c.price) + '<div style="font-size:11px;color:#93a5bb;margin-top:3px">' + esc(c.priceSrc) + '</div></td>' +
+        '<td style="min-width:170px">' + (/^提供/.test(c.verdict) ? '<span class="br-pill green">' + esc(c.verdict) + '</span>' : (/^部分/.test(c.verdict) ? '<span class="br-pill orange">' + esc(c.verdict) + '</span>' : '<span class="br-pill gray">' + esc(c.verdict) + '</span>')) + '</td>' +
+        '<td style="min-width:150px">' + (/^提供/.test(c.quoteLevel) ? '<span class="br-pill blue">' + esc(c.quoteLevel) + '</span>' : '<span class="br-pill gray">' + esc(c.quoteLevel) + '</span>') + '</td></tr>';
+    }).join('');
+    return '<div class="br-sec"><div class="br-sec-hd"><div><div class="br-sec-t">🧾 凭什么是你：价格与能力三列硬对照 <span class="br-sec-tag">公开价可查</span></div>' +
+      '<div class="br-sec-desc">三列只比三件事：<b>一年多少钱</b>、<b>给不给「真动作 / 只是口号」的结论</b>、<b>结论能不能落到页码原句</b>。价格全部来自公开报道、官方购买页或公开成交数据，来源写在小字里，评委可当场核。</div></div></div>' +
+      '<table class="br-table"><thead><tr><th>产品</th><th>单价（公开口径）</th><th>是否给真动作判定</th><th>是否有页码级原句</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="br-card" style="margin-top:12px;background:#f2fbf8;border-color:#c8ece2"><b>结论：</b>同样一万到四万的年费，前六家卖的是「数据 + 研报检索」，判定这一步仍要分析师自己做；本作品把这一步做成结论，而且每条结论都带可核验原句。替代关系不是「更便宜的数据终端」，而是「判定层的补充席位」。</div></div>';
+  }
+
+  /* ---------- ③ 点时滚动检验 ---------- */
+  function rollHtml() {
+    var R = BIZ.roll || {}, co = R.cohorts || [], pn = R.pooled_next || {};
+    var head = '<tr><th>年报年度</th><th>样本</th>' + TIERS.map(function (t) { return '<th>' + TNAME[t] + '<div style="font-weight:400;font-size:11px;color:#7b8ea6">次年继续硬动作</div></th>'; }).join('') + '</tr>';
+    var body = co.map(function (c) {
+      return '<tr><td><b>' + c.year + '</b></td><td>' + c.n_total + '</td>' + TIERS.map(function (t) {
+        var v = (c.tiers || {})[t];
+        if (!v) return '<td>—</td>';
+        return '<td><b>' + (v.next_hard == null ? '—' : (v.next_hard * 100).toFixed(0) + '%') + '</b><div style="font-size:11px;color:#93a5bb">n=' + v.n + '</div></td>';
+      }).join('') + '</tr>';
+    }).join('');
+    var bars = TIERS.map(function (t) {
+      var v = pn[t] ? pn[t].next_hard : 0;
+      return '<div style="flex:1;text-align:center"><div style="height:' + Math.round(v * 150) + 'px;width:74%;margin:0 auto;background:' + TCOL[t] + ';border-radius:8px 8px 0 0"></div>' +
+        '<div style="font-size:13px;font-weight:800;color:#0b2a52;margin-top:5px">' + (v * 100).toFixed(0) + '%</div><div style="font-size:12px;color:#5b7391">' + TNAME[t] + '</div></div>';
+    }).join('');
+    return '<div class="br-sec"><div class="br-sec-hd"><div><div class="br-sec-t">📈 点时滚动检验：四个年度各自跑一遍，结论还站得住 <span class="br-sec-tag">无未来函数</span></div>' +
+      '<div class="br-sec-desc">每个年度只用「当年及以前已披露的年报」判状态，然后看下一年这家公司有没有继续真砸钱。' + (R.universe || 0) + ' 家有行情有披露日的公司、5 个年度（2020–2024）、' + (R.entry_events || 0) + ' 个「已动真格」事件。</div></div></div>' +
+      '<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:end">' +
+      '<div><table class="br-table">' + head + body + '</table></div>' +
+      '<div class="br-card"><div style="font-size:12.5px;color:#55708f;margin-bottom:6px">四档合起来（' + fmt((pn.NONE || {}).n || 0) + ' + ' + fmt((pn.SOFT_EARLY || {}).n || 0) + ' + ' + fmt((pn.SOFT_DENSE || {}).n || 0) + ' + ' + fmt((pn.ENTRY || {}).n || 0) + ' 个观察）</div>' +
+      '<div style="display:flex;align-items:flex-end;height:190px;gap:6px">' + bars + '</div>' +
+      '<div style="font-size:12px;color:#55708f;line-height:1.65;margin-top:8px">四档逐级抬升、5 个年度全部同向：越往「已动真格」，下一年继续出硬动作的比例越高。</div></div></div>' +
+      '<div class="br-card" style="margin-top:12px;background:#f2fbf8;border-color:#c8ece2"><b>这说明什么：</b>判定不是一次性的年终总结，而是能提前看到「谁在持续加码」。已动真格这一档，次年继续出硬动作的比例 <b>' +
+      (((pn.ENTRY || {}).next_hard || 0) * 100).toFixed(1) + '%</b>，未检出档只有 <b>' + (((pn.NONE || {}).next_hard || 0) * 100).toFixed(1) + '%</b>。</div>' +
+      '<div style="margin-top:10px;font-size:12px;color:#7b8ea6;line-height:1.7">口径：判定只读截至该年年报的句子（67,745 条候选句，规则引擎复算，与产品同一套词包）；建仓日为年报首次披露日后首个交易日；收益侧按中证 300、同行业、同行业同规模三档对照，区间为按年度块 bootstrap，仅作统计描述，不构成收益承诺。可复跑：<code>verify/backtest_roll.py</code> → <code>verify/out/backtest_roll.json</code>。</div></div>';
+  }
+
+  /* ---------- ④ 日更订阅 ---------- */
+  var WKEY = 'br_watch_v1';
+  var HARD_TY = ['投资扩产/组织落地', '订单/中标/定点'];
+  function wGet() { try { return JSON.parse(localStorage.getItem(WKEY) || '') || { codes: [], themes: [] }; } catch (e) { return { codes: [], themes: [] }; } }
+  function wSet(o) { try { localStorage.setItem(WKEY, JSON.stringify(o)); } catch (e) { } }
+  function nameOf(code) {
+    var a = (window.RX && RX.allA) || [];
+    for (var i = 0; i < a.length; i++) if (a[i][0] === code) return a[i][1];
+    var cat = (window.RX && RX.cat) || {};
+    if (cat[code] && cat[code].n) return cat[code].n;
+    return code;
+  }
+  function themeWords() {
+    var out = {}, th = (window.RX && RX.themes) || {};
+    for (var k in th) out[th[k].short || k] = th[k].targetNouns || [];
+    out['机器人'] = ['机器人', '具身智能', '人形', '灵巧手', '减速器', '丝杠', '执行器'];
+    return out;
+  }
+  function wHtml() {
+    var w = wGet(), tw = themeWords();
+    var chips = w.codes.map(function (c) {
+      return '<span class="br-pill blue" style="margin:3px 4px 3px 0;padding:4px 9px">' + esc(nameOf(c) + ' ' + c) + ' <a href="javascript:;" onclick="BR.bizDrop(\'' + c + '\')" style="color:#0B63C5;text-decoration:none">✕</a></span>';
+    }).join('') || '<span style="color:#93a5bb;font-size:12.5px">还没有自选公司，下面输入代码或名字添加</span>';
+    var tchips = Object.keys(tw).map(function (k) {
+      var on = w.themes.indexOf(k) >= 0;
+      return '<span class="br-pill ' + (on ? 'green' : 'gray') + '" style="margin:3px 4px 3px 0;padding:4px 9px;cursor:pointer" onclick="BR.bizTheme(\'' + k + '\')">' + (on ? '✓ ' : '+ ') + esc(k) + '</span>';
+    }).join('');
+    return '<div class="br-sec"><div class="br-sec-hd"><div><div class="br-sec-t">🔔 日更：年报定「是不是真干」，公告定「今天又干了什么」 <span class="br-sec-tag">订阅即扫</span></div>' +
+      '<div class="br-sec-desc">年报一年一次，平时打开也得有事干。把自选公司和赛道订阅下来，一打开就扫最新公告事件，命中就亮出来——带着公告原文、页码和巨潮链接。</div></div></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">' +
+      '<div class="br-card"><div style="font-size:13px;font-weight:700;color:#224a7c;margin-bottom:8px">自选公司</div><div id="bizChips">' + chips + '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px"><input id="bizAdd" placeholder="代码或名字，如 601689 / 拓普" style="flex:1;padding:7px 10px;border:1px solid #c8dcfa;border-radius:9px;font-size:13px">' +
+      '<button class="br-btn pri sm" onclick="BR.bizAdd()">＋ 加入</button></div>' +
+      '<div style="font-size:12px;color:#93a5bb;margin-top:6px">存在浏览器本地，不上传、不需要账号。</div></div>' +
+      '<div class="br-card"><div style="font-size:13px;font-weight:700;color:#224a7c;margin-bottom:8px">订阅赛道（用词包命中公告正文）</div><div>' + tchips + '</div>' +
+      '<button class="br-btn teal sm" style="margin-top:10px" onclick="BR.bizScan()">🔍 扫一遍最新公告</button>' +
+      '<span id="bizScanMsg" style="font-size:12.5px;color:#0d8a7c;margin-left:8px"></span></div></div>' +
+      '<div id="bizScanOut" style="margin-top:14px"></div></div>';
+  }
+  BR.bizAdd = function () {
+    var el = document.getElementById('bizAdd'), v = (el.value || '').trim();
+    if (!v) return;
+    var w = wGet(), code = null, a = (window.RX && RX.allA) || [];
+    if (/^\d{6}$/.test(v)) code = v;
+    for (var i = 0; i < a.length && !code; i++) if (a[i][1] === v || a[i][0] === v) code = a[i][0];
+    if (!code) { for (var j = 0; j < a.length && !code; j++) if (a[j][1].indexOf(v) >= 0) code = a[j][0]; }
+    if (!code) { el.value = ''; el.placeholder = '没找到「' + v + '」，换代码试试'; return; }
+    if (w.codes.indexOf(code) < 0) w.codes.push(code);
+    wSet(w); el.value = ''; BR.refreshTab();
+  };
+  BR.bizDrop = function (c) { var w = wGet(); w.codes = w.codes.filter(function (x) { return x !== c; }); wSet(w); BR.refreshTab(); };
+  BR.bizTheme = function (k) { var w = wGet(); var i = w.themes.indexOf(k); if (i < 0) w.themes.push(k); else w.themes.splice(i, 1); wSet(w); BR.refreshTab(); };
+  BR.bizScan = function () {
+    var w = wGet(), tw = themeWords(), feed = (window.RX && RX.catFeed) || [];
+    var words = []; w.themes.forEach(function (k) { (tw[k] || []).forEach(function (x) { words.push(x); }); });
+    var hits = [];
+    feed.forEach(function (e) {
+      var why = null;
+      if (w.codes.indexOf(e.c) >= 0) why = '自选公司';
+      else if (words.length && HARD_TY.indexOf(e.ty) >= 0) { for (var i = 0; i < words.length; i++) if ((e.q || '').indexOf(words[i]) >= 0) { why = '赛道新硬动作：' + words[i]; break; } }
+      if (why) hits.push({ e: e, why: why });
+    });
+    var msg = document.getElementById('bizScanMsg');
+    if (msg) msg.textContent = '扫了 ' + feed.length + ' 条公告事件，命中 ' + hits.length + ' 条';
+    var out = document.getElementById('bizScanOut');
+    if (!out) return;
+    if (!hits.length) { out.innerHTML = '<div class="br-card" style="background:#fffdf5;border-color:#f3e2b8">今天这批公告里没有命中。订阅已生效，下次打开会再扫一遍。</div>'; return; }
+    hits.sort(function (a, b) { return a.e.dt < b.e.dt ? 1 : -1; });
+    var showN = Math.min(hits.length, 20);
+    out.innerHTML = '<div style="font-size:12.5px;color:#55708f;margin-bottom:6px">共命中 <b>' + hits.length + '</b> 条，按日期倒序显示最新 ' + showN + ' 条（去掉「机器人」这类泛词订阅固态电池，就只推固态电池的新硬动作）</div>' +
+      '<table class="br-table"><thead><tr><th>日期</th><th>公司</th><th>命中原因</th><th>事件类型</th><th>原文摘录</th><th>页码</th></tr></thead><tbody>' +
+      hits.slice(0, showN).map(function (h) {
+        var e = h.e;
+        return '<tr><td>' + esc(e.dt) + '</td><td><b>' + esc(e.n) + '</b><div style="font-size:11.5px;color:#93a5bb">' + esc(e.c) + '</div></td>' +
+          '<td><span class="br-pill blue">' + esc(h.why) + '</span></td><td>' + esc(e.ty) + '</td>' +
+          '<td style="max-width:420px">' + esc((e.q || '').slice(0, 120)) + (e.q && e.q.length > 120 ? '…' : '') + '</td>' +
+          '<td>' + (e.u ? '<a href="' + esc(e.u) + '" target="_blank" rel="noopener" style="color:#0B63C5">第 ' + (e.pg || 1) + ' 页 ↗</a>' : '—') + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<div style="margin-top:8px;font-size:12px;color:#7b8ea6">同一批事件也能从「③ 2026 最新催化」按公司逐条看到；订阅只是把它变成「只给我关心的人和赛道」。</div>';
+  };
+
+  /* ---------- ⑤ 工具整合对照 ---------- */
+  function toolsCmpHtml() {
+    var rows = (BIZ.tools_cmp || []).map(function (t) {
+      var mine = t.mode.indexOf('混合') >= 0;
+      return '<tr' + (mine ? ' style="background:#eef7ff"' : '') + '><td><b>' + esc(t.mode) + '</b><div style="font-size:11.5px;color:#7b8ea6">' + esc(t.fit) + '</div></td><td>' + esc(t.speed) + '</td><td>' + esc(t.human) + '</td><td>' + esc(t.consistency) + '</td></tr>';
+    }).join('');
+    return '<div class="br-sec"><div class="br-sec-hd"><div><div class="br-sec-t">🔧 同一任务跑三列：本地 / 小浣熊内 / 混合 <span class="br-sec-tag">对照实验</span></div>' +
+      '<div class="br-sec-desc">同一个任务（拓普 601689 四份年报判定 + 出底稿），三种分工各跑一次，比耗时、比人工介入次数、比产物一致性。这样「离开小浣熊也能跑，但在小浣熊里更省」就是可验的，不是口号。</div></div></div>' +
+      '<table class="br-table"><thead><tr><th>方案</th><th>单家耗时</th><th>人工介入</th><th>产物一致性</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="br-card" style="margin-top:12px;background:#f2fbf8;border-color:#c8ece2"><b>怎么读这张表：</b>批量全市场，本地最快（1.33 秒/家）；单家深挖还要出 xlsx、pptx、小结，小浣熊 2 分 25 秒全出完、我只需要贴一次提示词；路演现场用混合——平台里留痕，本地复算保交付，两边产物哈希与断言对得上。</div></div>';
+  }
+
+  BR.renderBizTab = function () {
+    var panel = document.getElementById('brTabPanel');
+    if (!panel) return;
+    panel.innerHTML = '<div style="padding:4px 0 30px">' + roiHtml() + compHtml() + rollHtml() + wHtml() + toolsCmpHtml() + '</div>';
+    BR.bizRoiLine();
+    try { BR.bizScan(); } catch (e) { }
+  };
+
+  var _origRefresh = BR.refreshTab;
+  BR.refreshTab = function () {
+    var on = document.querySelector('#brTabs .nb-tab.on');
+    var t = on ? on.getAttribute('data-tab') : '';
+    if (t === 'biz') { BR.renderBizTab(); return; }
+    return _origRefresh.apply(this, arguments);
+  };
 })();
 
 </script>
